@@ -274,10 +274,45 @@ Digest: sha256:3195404327ecd95b2fa0a5d4eac1f2206bb12996fb2561393f91254759e422b9
 Status: Downloaded newer image for httpd:latest
 docker.io/library/httpd:latest
 ```
+Ensuite, nous pouvons démarrer un conteneur et nous connecter en `http://localhost` : 
+```
+[justin@z13 ~]$ sudo docker run --name web -p80:80 --rm httpd
+AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using 172.17.0.2. Set the 'ServerName' directive globally to suppress this message
+AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using 172.17.0.2. Set the 'ServerName' directive globally to suppress this message
+[Thu Feb 13 13:03:56.843996 2025] [mpm_event:notice] [pid 1:tid 1] AH00489: Apache/2.4.63 (Unix) configured -- resuming normal operations
+[Thu Feb 13 13:03:56.844123 2025] [core:notice] [pid 1:tid 1] AH00094: Command line: 'httpd -D FOREGROUND'
+172.17.0.1 - - [13/Feb/2025:13:04:09 +0000] "GET / HTTP/1.1" 200 45
+172.17.0.1 - - [13/Feb/2025:13:04:09 +0000] "GET /favicon.ico HTTP/1.1" 404 196
+```
 
 ### 4.2. Lancer un résolveur Bind dans un container Docker
+
+Commençons par récupérer l'image `ubuntu/bind9` depuis le Docker Hub grâce à la commande `docker pull`. Nous pouvons ensuite démarrer un conteneur avec la commande `sudo docker run --name dns -p 127.0.0.1:53:53/udp --rm ubuntu/bind9`. Cette dernière permet de mapper le port UDP 53 du conteneur à som holomogue sur l'interface de loopback de l'hôte.
+
+Une fois le conteneur lancé, il est possible d'effectuer la commande `dig @127.0.0.1 www.google.com` depuis le système hôte. La commande se réfèrera au conteneur (tournant en localhost sur le port 53) pour la résolution du nom, et nous pourrons donc observer notammant la ligne `;; SERVER: 127.0.0.1#53(127.0.0.1) (UDP)` dans le résultat.
+
+Pour transformer le conteneur en forwarder, nous pouvons modifier le fichier `/etc/bind/named.conf.default-zones` pour contenir ces instructions : 
+```
+zone "." {
+	type forward;
+        forwarders { 8.8.8.8; };
+	forward only;
+};
+```
+Il est ensuite possible de créer une nouvelle image grâce à `sudo docker build -t bind9 .`, et de lancer le conteneur à partir de cette image avec `sudo docker run --name dns -p 127.0.0.1:53:53/udp --rm bind9`.
 
 1. Quelle configuration avez-vous effectuée au niveau des ports ? 
 2. Qu'avez-vous observé dans la trace Wireshark qui prouve que la configuration est correcte?  Illustrez avec un screenshot de la capture. 
 
 ### 4.3. Container avec script Python
+Commençons par copier le petit script Python dans un fichier `script.py`. Nous pouvons ensuite écrire ce contenu dans un Dockerfile : 
+```
+FROM python
+COPY script.py /
+CMD ["python", "script.py"]
+```
+Il est maintenant possible de créer une image avec `sudo docker build -t python-script .`, et de démarrer un conteneur : 
+```
+[justin@z13 python]$ sudo docker run python-script
+Nous sommes le 2025-02-13 à 14:44:37.666604
+```
