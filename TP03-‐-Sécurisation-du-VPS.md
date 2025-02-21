@@ -39,11 +39,14 @@ DenyUsers       root
 ```
 Il est ensuite nécessaire de redémarrer le service SSH avec `sudo systemctl restart sshd`
 
-- [ ] Configurer le pare-feu : Indiquez les règles choisies (et mettez les à jour au fur et à mesure du semestre)
+- [X] Configurer le pare-feu : Indiquez les règles choisies (et mettez les à jour au fur et à mesure du semestre)
 
 ```
 sudo apt install ufw
+sudo ufw allow 52177/tcp 53/tcp 53/udp
+sudo ufw enable
 ```
+Ces commandes permettent d'installer le pare-feu `ufw`, autoriser le trafic sur les ports SSH et DNS, et activer le service.
 
 - [ ] Installer Fail2ban et le configurer pour éviter les attaques brute-force sur SSH.  Indiquez les règles choisies (et mettez les à jour au fur et à mesure du semestre)
 
