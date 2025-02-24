@@ -65,8 +65,6 @@ backend = %(sshd_backend)s
 
 ## 2. Mise en place de l'authentification SSH par clé
 
-Indiquez si cette étape est mise en place, et documentez vos commandes.  
-
 Sur la machine locale, nous nous rendons dans le dossier `~/.ssh/` et effectuons la commande `ssh-keygen -t ed25519 -a 100`. Nous nommerons la clé id_ed25519_ephec, et pouvons la copier sur le VPS grâce à la commande `ssh-copy-id -i id_ed25519_ephec.pub -p 52177 debian@54.36.181.34`. Il est ensuite possible de se connecter sur le VPS avec `ssh -i ./id_ed25519_ephec -p 52177 'debian@54.36.181.34'`, et en entrant la passphrase entrée précédemment.
 
 Pour enlever l'authentification par mot de passe, on peut ajouter l'instruction `PasswordAuthentication no` dans le fichier `/etc/ssh/sshd_config` et redémarrer le service SSH.
