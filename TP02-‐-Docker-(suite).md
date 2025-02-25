@@ -1,6 +1,6 @@
 # TP2 : Suite de la découverte de Docker
 
-Noms des auteurs :  STAS Justin
+Noms des auteurs :  STAS Justin , ARENS Benjamin , VANDERMEULEN Arno
 Date de réalisation : 17/02/2025
 
 ## 1. Les volumes Docker
@@ -32,10 +32,26 @@ Documentez les commandes importantes de cette section.
 3. Les containers ont-ils accès à Internet ? 
 4. Est-ce une bonne idée d'utiliser ce réseau par défaut?  Quels en sont les avantages et les inconvénients ?  
 
+>
+1. pour trouver l'adress ip j'ai oublier quel réseau j'ai crée donc je vais voir dans mon container quel Network il utilise![Capture d’écran du 2025-02-24 15-32-16](https://github.com/user-attachments/assets/2d8454fc-39e6-415e-b2c5-d598e4dd1c29)![Capture d’écran du 2025-02-24 15-33-53](https://github.com/user-attachments/assets/0967b695-5d28-4076-b407-084e643b4195)
+je trouve sa dans mon inspect je vais donc cherche avec la command :                        `docker network inspect <NetworkID>`je trouve bien les 2 container et leur adresse ip
+2. oui le ping fonctionnne ![Capture d’écran du 2025-02-23 00-07-07](https://github.com/user-attachments/assets/8844b1fd-a9fa-4df7-8cbf-b07a184ef9df)
+3. oui 
+![image](https://github.com/user-attachments/assets/02a605ab-6c69-47ef-a2b6-a745a4ca5bdc)
+4. c'est toujours mieux de ne changer les adresses mais il ne me semble pas qu'il n'y ai d'incomvégniant a utilise se réseau 
+
 ### 2.2. Réseaux définis par l'utilisateur 
 
 1. Le nouveau container ajouté sur le réseau ```my-net``` peut-il contacter les deux précédents (liés au réseau bridge par défaut)?  A-t-il accès à Internet?
 2. Quels sont les différences entre ce nouveau réseau et le bridge par défaut?  Quels en sont les avantages et inconvénients ? 
+
+>
+1.
+![image](https://github.com/user-attachments/assets/fa4abf50-a014-4292-b650-fcc54d19f4f3)
+je vois ici qu'il n'y a pas de réponse donc non je n'ai pas de contact entre les container qui ne sont pas sur le meme réseau, par contre il a bien accès a internet ici:
+![image](https://github.com/user-attachments/assets/2c72b3ca-6035-45ee-a37e-59c544deabaf)
+
+>2.les deux sont similaire mais ne sont pas dans le même réseau c'est pour quoi il ne peuvent pas se contacter
 
 ## 3. Docker-compose
 
