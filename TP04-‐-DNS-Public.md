@@ -22,18 +22,24 @@ Quelle sera votre hiérarchie de répertoires?
 │   └── compose.yaml
 
 ```
-Nous disposons d'un dossier `services` dans le Home Directory de l'utilisateur `user` (`/home/user`). Chaque sous-dossier de 
+Nous disposons d'un dossier `services` dans le Home Directory de l'utilisateur `user` (`/home/user`). Chaque sous-dossier de `services` sera destiné à contenir les fichiers de configuration employés pour construire le conteneur correspondant.
 
 **Votre repository Github et son Wiki**
 
 Quelle structure allez-vous donner au repository et au wiki ?  
 
+Le repository aura la même structure que notre dossier `services` sur le disque du VPS. Cela nous permettra de travailler plus simplement avec git et GitHub. Le wiki contiendra une page par TP.
+
 **Méthode de configuration**
 
 Quelle procédure de gestion des configurations votre groupe a-t'il choisi ? 
+
+Nous avons décidé d'employer un Bind Mount, reliant le dossier `./services/bind` du VPS au dossier `/etc/bind` du conteneur.
+
 ### Nom de domaine 
 
-/ 
+`m1-9.ephec-ti.be.`
+
 ## 1.2. Mise en place du serveur autoritaire
 
 ### 1.2.1 Premier test du container
