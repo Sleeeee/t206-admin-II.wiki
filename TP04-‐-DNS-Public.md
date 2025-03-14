@@ -1,4 +1,4 @@
-# # TP4 : Mise en place et sécurisation du DNS public
+# TP4 : Mise en place et sécurisation du DNS public
 
 Noms des auteurs :  ARENS Benjamin, STAS Justin, VANDERMEULEN Arnaud
 
@@ -18,9 +18,8 @@ Quelle sera votre hiérarchie de répertoires?
 .
 ├── services
 │   ├── bind
-│   │   └── Dockerfile
+│   │   └── ...
 │   └── compose.yaml
-
 ```
 Nous disposons d'un dossier `services` dans le Home Directory de l'utilisateur `user` (`/home/user`). Chaque sous-dossier de `services` sera destiné à contenir les fichiers de configuration employés pour construire le conteneur correspondant.
 
@@ -42,14 +41,38 @@ Nous avons décidé d'employer un Bind Mount, reliant le dossier `./services/bin
 
 ## 1.2. Mise en place du serveur autoritaire
 
+### 1.2.0 Initialisation du conteneur
+Lors du lancement du conteneur, nous observons l'erreur suivante : 
+```
+Error response from daemon: driver failed programming external connectivity on endpoint bind (986bd7998844cae8cdb21b932aeb72b18e00c300565d2ee569c27d26a9973538): failed to bind host port for 0.0.0.0:53:172.18.0.2:53/tcp: address already in use
+```
+Cette erreur nous laisse croire qu'un service est déjà à l'écoute sur le port 53. Avec quelques recherches, nous identifions le service en question : `systemd-resolved`. Pour résoudre le conflit, il nous suffit d'arrêter le service et de le désactiver pour les boots futurs : 
+```
+sudo systemctl disable systemd-resolved.service
+sudo systemctl stop systemd-resolved.service
+```
+Après un redémarrage du VPS, nous pouvons à présent démarrer le conteneur sans erreur.
+
 ### 1.2.1 Premier test du container
 
-Qu'observez-vous comme comportement pré-défini dans ce serveur Bind?  Indiquez vos observations et vos conclusions.  
+Qu'observez-vous comme comportement pré-défini dans ce serveur Bind?  Indiquez vos observations et vos conclusions.
+
+Dans la réponse retournée par `dig`, nous observons la ligne `SERVER: ::1#53(localhost) (UDP)`. Ceci indique que le serveur ayant récupéré la réponse est bien la machine locale elle-même. Nous pouvons en déduire que le conteneur fait initialement office de résolveur.
+
 ### 1.2.2. Configuration du mode autoritaire 
 
-- Pour chacune des trois fonctionnalités listées plus haut, quelle(s) instruction(s) permet sa mise en oeuvre? 
-- Pourquoi interdit-on la récursion ? 
-- Devez-vous configurer une zone inverse pour votre sous-domaine ?  Pourquoi ?  
+> Pour chacune des trois fonctionnalités listées plus haut, quelle(s) instruction(s) permet sa mise en oeuvre? 
+
+- Interdiction de la récursion et de la mise en cache : `recursion no;` et `allow-query-cache { none; };`
+- Requêtes acceptées depuis tout l’Internet : `allow-query { any; };`
+- Définition du serveur en tant que maître de la zone, en lui indiquant le fichier de zone à utiliser : `type master;` pour indiquer qu'il est autoritaire sur la zone, `file "/etc/bind/m1-9.zone";` pour indiquer le fichier de zone, et `allow-transfer { none; };` pour empêcher les transferts de zones.
+
+> Pourquoi interdit-on la récursion ? 
+
+Le serveur n'est pas destiné à être un résolveur, ce n'est pas son rôle de répondre aux requêtes récursives.
+
+> Devez-vous configurer une zone inverse pour votre sous-domaine ?  Pourquoi ?  
+
 
 
 Reproduisez ici votre fichier ```named.conf``` ainsi que votre fichier de zone.  Indiquez également pour chacun le lien vers la version courante sur le repository.  
