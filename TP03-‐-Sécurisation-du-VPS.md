@@ -1,6 +1,6 @@
 # TP3 : Sécurisation des VPS
 
-Noms des auteurs :  STAS Justin
+Noms des auteurs : ARENS Benjamin, STAS Justin, VANDERMEULEN Arnaud
 Date de réalisation : 20/02/2025
 ## 
 ## 1. Mise en oeuvre de la procédure de sécurisation proposée par OVH
@@ -65,9 +65,9 @@ backend = %(sshd_backend)s
 
 ## 2. Mise en place de l'authentification SSH par clé
 
-Sur la machine locale, nous nous rendons dans le dossier `~/.ssh/` et effectuons la commande `ssh-keygen -t ed25519 -a 100`. Nous nommerons la clé id_ed25519_ephec, et pouvons la copier sur le VPS grâce à la commande `ssh-copy-id -i id_ed25519_ephec.pub -p 52177 debian@54.36.181.34`. Il est ensuite possible de se connecter sur le VPS avec `ssh -i ./id_ed25519_ephec -p 52177 'debian@54.36.181.34'`, et en entrant la passphrase entrée précédemment.
+Sur la machine locale, nous nous rendons dans le dossier `~/.ssh/` et effectuons la commande `ssh-keygen -t ed25519`. Nous nommerons la paire de clés "id_ed25519_ephec", et pouvons copier sa clé publique sur le VPS dans le fichier `~/.ssh/authorized_keys`. Il est ensuite possible de se connecter sur le VPS avec `ssh -i ~/.ssh/id_ed25519_ephec -p 52177 'debian@54.36.181.34'`, et en entrant la passphrase entrée précédemment.
 
-Pour enlever l'authentification par mot de passe, on peut ajouter l'instruction `PasswordAuthentication no` dans le fichier `/etc/ssh/sshd_config` et redémarrer le service SSH.
+Pour enlever l'authentification par mot de passe, on peut ajouter l'instruction `PasswordAuthentication no` dans le fichier `/etc/ssh/sshd_config.d/50-cloud-init.conf` et redémarrer le service SSH.
 
 ## 3.  Prise en main du VPS
 
