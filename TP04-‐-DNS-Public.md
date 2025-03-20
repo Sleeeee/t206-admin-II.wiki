@@ -73,14 +73,67 @@ Le serveur n'est pas destiné à être un résolveur, ce n'est pas son rôle de 
 
 > Devez-vous configurer une zone inverse pour votre sous-domaine ?  Pourquoi ?  
 
+La configuration du zone DNS n'est pas obligatoire mais la côté intéressant est que les professeurs puissent faire une requête reverse DNS pour vérifier rapidement à quel groupe est tel VPS 
 
 
 Reproduisez ici votre fichier ```named.conf``` ainsi que votre fichier de zone.  Indiquez également pour chacun le lien vers la version courante sur le repository.  
 
-Faites le bilan de la validation : 
-- Quelles commandes avez-vous utilisées? 
-- Quels résultats avez-vous obtenus, et quelles conclusions pouvez-vous en tirer sur le fonctionnement de votre serveur DNS ?  
-- Comment avez-vous configuré les logs ? Y avez-vous bien accès ? 
+```named.conf```
+```
+http local {
+        endpoints { "/dns-query"; };
+};
+
+options {
+        directory "/var/cache/bind";
+    version "not currently available";
+    allow-query { any; };
+    allow-query-cache { none; };
+    recursion no;
+};
+
+zone "m1-9.ephec-ti.be." {
+    type master;
+    file "/etc/bind/m1-9.zone";
+    allow-transfer {
+        none;
+    };
+};
+```
+
+```m1-9.zone```
+```
+$ORIGIN m1-9.ephec-ti.be.
+$TTL 86400
+
+@    IN    SOA    ns    admin.m1-9.ephec-ti.be (
+                2025032001 ; serial
+                21600 ; refresh
+                3600 ; retry
+                604800 ; expire
+                86400 ; min TTL
+)
+    IN    NS    ns
+ns    IN    A    54.36.181.34
+www    IN    A    54.36.181.34
+```
+
+### bilan de la validation  
+> Quelles commandes avez-vous utilisées? 
+
+``` dig @localhost google.com ```
+```
+;; WARNING: recursion requested but not available
+```
+
+```dig @localhost www.m1-9.ephec-ti.be ```
+```
+;; ANSWER SECTION:
+www.m1-9.ephec-ti.be.    86400    IN    A    54.36.181.34
+```
+Notre serveur DNS fait office de name server autoritaire pour le domaine de notre VPS par contre il ne fait donc pas office de résolveur et ne nous permet pas de faire des requêtes DNS en dehors de notre zone.  
+ 
+> Comment avez-vous configuré les logs ? Y avez-vous bien accès ? 
 ## 1.2.3. Construction d'une image pour votre serveur autoritaire
 
 - Documentez votre Dockerfile. 
