@@ -195,14 +195,59 @@ ns.m1-9   IN  A  54.36.181.34
 ```
 
 - Montrez via des screenshots que la délégation fonctionne.  
-###WIP
+
+Pour vérifier le fonctionnement de la délégation nous effectuons un :
+
+`dig @ns110.ovh.net www.m1-9.ephec-ti.be`
+
+qui nous donne : 
+
+```
+; <<>> DiG 9.20.7 <<>> @ns110.ovh.net www.m1-9.ephec-ti.be
+; (2 servers found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 6302
+;; flags: qr rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 2
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 0f4dd53bcdc538b50100000067dd315502ad72f8a2497084 (good)
+;; QUESTION SECTION:
+;www.m1-9.ephec-ti.be.        IN    A
+
+;; AUTHORITY SECTION:
+m1-9.ephec-ti.be.    3600    IN    NS    ns.m1-9.ephec-ti.be.
+
+;; ADDITIONAL SECTION:
+ns.m1-9.ephec-ti.be.    3600    IN    A    54.36.181.34
+
+;; Query time: 19 msec
+;; SERVER: 213.251.128.154#53(ns110.ovh.net) (UDP)
+;; WHEN: Fri Mar 21 10:33:05 CET 2025
+;; MSG SIZE  rcvd: 110
+```
 
 ## 1.4. Validation du serveur autoritaire
 
 > Indiquez le screenshot avec l'état de validation Zonemaster
 
+![image](https://github.com/user-attachments/assets/dfe917f4-0b02-4988-96dc-561778c0394f)
 
-- Expliquez avec vos mots ce que signifie chaque test
+![image](https://github.com/user-attachments/assets/5cbe3459-c156-4cec-80ba-dd2a1a4c7a96)
+
+- expliquer chaque test
+
+    - Test système : 
+       Vérification de version du zonemaster engine
+    - Test basique : 
+       Teste que le domaine a bien un domaine parent et un name server fonctionnel
+    - Test adresse : 
+       Check les entrées reverse DNS et vérifie que les adresses de name server sont bien routables
+    - Test conncetivité : 
+      
+
 - Faites le bilan de cette validation sur votre zone : quels sont les points d'amélioration ?  Si vous pouvez les réalisez, documentez les changements réalisés et montrez bien les screenshots du test de validation Zonemaster avant et après les modifications. 
 
 ## 1.5. Pour aller plus loin [facultatif]
