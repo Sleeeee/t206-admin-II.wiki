@@ -133,19 +133,75 @@ www.m1-9.ephec-ti.be.    86400    IN    A    54.36.181.34
 ```
 Notre serveur DNS fait office de name server autoritaire pour le domaine de notre VPS par contre il ne fait donc pas office de résolveur et ne nous permet pas de faire des requêtes DNS en dehors de notre zone.  
  
-> Comment avez-vous configuré les logs ? Y avez-vous bien accès ? 
+> Comment avez-vous configuré les logs ? Y avez-vous bien accès ?
+ 
 ## 1.2.3. Construction d'une image pour votre serveur autoritaire
 
-- Documentez votre Dockerfile. 
-- Comment avez-vous validé votre image ? 
+Nous avons fait le choix de mettre en place un docker compose.
+
+voici le fichier dockerfile et le compose.yaml
+
+```
+DockerFile
+```
+```
+FROM ubuntu/bind9:latest
+
+COPY named.conf /etc/bind/named.conf
+COPY m1-9.zone /etc/bind/m1-9.zone
+
+RUN chown -R bind:bind /etc/bind/
+RUN mkdir -p /var/cache/bind
+RUN chown -R bind:bind /var/cache/bind
+
+CMD ["/usr/sbin/named", "-g", "-c", "/etc/bind/named.conf", "-u", "bind"]
+```
+
+```
+Compose.yaml
+```
+```
+services:
+  bind:
+    build:
+      context: ./bind
+      dockerfile: Dockerfile
+    container_name: bind
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    volumes:
+      - bind_cache:/var/cache/bind
+
+volumes:
+  bind_cache:
+```
+Pour valider le bon fonctionnement, nous avons lancé le docker compose up qui s'est boot sans soucis, puis nous avons effectué les commandes :
+
+´´´dig @localhost google.com´´´
+
+```dig @localhost www.m1-9.ephec-ti.be````
+
+Pour vérifier que les requêtes renvoient encore les mêmes réponses attendues, et ce fut un succès 
+
+
 ## 1.3. Délégation de la zone
 
-- Indiquez ici les deux Resource Records à transférer à la zone parente
+> Indiquez ici les deux Resource Records à transférer à la zone parente
+
+```
+m1-9      IN  NS  ns.m1-9.ephec-ti.be.
+ns.m1-9   IN  A  54.36.181.34
+```
+
 - Montrez via des screenshots que la délégation fonctionne.  
+###WIP
 
 ## 1.4. Validation du serveur autoritaire
 
-- Indiquez le screenshot avec l'état de validation Zonemaster
+> Indiquez le screenshot avec l'état de validation Zonemaster
+
+
 - Expliquez avec vos mots ce que signifie chaque test
 - Faites le bilan de cette validation sur votre zone : quels sont les points d'amélioration ?  Si vous pouvez les réalisez, documentez les changements réalisés et montrez bien les screenshots du test de validation Zonemaster avant et après les modifications. 
 
@@ -156,11 +212,59 @@ Si vous avez mis en place un des bonus proposés, documentez votre travail ici.
 
 ## 2.1. Génération des clés et signature de la zone
 
-- Documentez les modifications effectuées
-- Après redémarrage de votre serveur, quels changements observez-vous? 
+> Documentez les modifications effectuées
+
+Pour cela, nous avons effectué une modification dans le fichier de configuration du DNS en rajoutant ces deux lignes
+
+```
+inline-signing yes;
+dnssec-policy default;
+```
+> Après redémarrage de votre serveur, quels changements observez-vous? 
+
+Après avoir redémarré, nous pouvons constater que de multiples logs en lien avec la sécurité, parlant de signature, sont apparues notamment ces logs là :
+
+```
+managed-keys-zone: Initializing automatic trust anchor management for zone '.'; DNSKEY ID 20326 is now trusted, waiving the normal 30-day waiting period.
+managed-keys-zone: Initializing automatic trust anchor management for zone '.'; DNSKEY ID 38696 is now trusted, waiving the normal 30-day waiting period.
+```
+
+De plus, en faisant cette commande : 
+
+```dig +dnssec @localhost www.m1-9.ephec-ti.be```
+
+La réponse renvoyée est : 
+
+```
+;; ANSWER SECTION:
+www.m1-9.ephec-ti.be.    86400    IN    A    54.36.181.34
+www.m1-9.ephec-ti.be.    86400    IN    RRSIG    A 13 4 86400 20250404063740 20250321065459 15938 m1-9.ephec-ti.be. /f5gF0y8RZUTsstzAMFLbAe0QhHTgGbfY914NWn6RZNjdz4GES7nRpVO Hnn70mWLPXDIoPjOfIs1TGgll5HwmQ==`
+```
+
 ## 2.2. Validation de la clé publique via la zone parente
 
-- Documentez la procédure de création du record DS
+> Documentez la procédure de création du record DS
+
+Afin de pouvoir commencer la création du record DS, il nous fallait trouver la KSK.
+
+`ls /var/cache/bind`
+
+```
+Km1-9.ephec-ti.be.+013+15938.key      Km1-9.ephec-ti.be.+013+15938.state  managed-keys.bind.jnl
+Km1-9.ephec-ti.be.+013+15938.private  managed-keys.bind
+```
+
+Ensuite nous générons le record DS grâce à cette commande : 
+
+```
+dnssec-dsfromkey /var/cache/bind/Km1-9.ephec-ti.be.+013+15938.key
+```
+
+Ce qui nous donne :
+
+```
+m1-9.ephec-ti.be. IN DS 15938 13 2 161A7BC7ACE1BDBF4865F66D4F43E0AE6E6D769B3D69F8AD3BB0FE67C05FCF21
+```
 - Reproduisez ici votre record DS. 
 
 ## 2.3. Tester la sécurisation d'une zone DNS
