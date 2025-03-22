@@ -245,8 +245,20 @@ ns.m1-9.ephec-ti.be.    3600    IN    A    54.36.181.34
        Teste que le domaine a bien un domaine parent et un name server fonctionnel
     - Test adresse : 
        Check les entrées reverse DNS et vérifie que les adresses de name server sont bien routables
-    - Test conncetivité : 
-      
+    - Test connectivité : 
+       Confirmer que la connexion avec les name server se font bien
+    - Test de consistance :
+       Vérifier la syntaxe et l'intégrité des Ressource Record et autres données
+    - Test DNSSEC : 
+       Valide la bonne mise en place du DNSSEC, en vérifiant les signatures, NSEC et différentes clés
+    - Test de délégation : 
+       Vérifie la bonne mise en place de la délégation à notre name server autoritaire.
+    - Test NameServer : 
+       Checking général du NS, vérifie la version du software.
+    - Test de Syntaxe :
+       Vérification précise de la syntaxe à chaque niveau, nom de domaine, RNAME, MNAME.
+    - Test de zone : 
+       Checking des paramètres , refresh, retry, expire, minimum, maximum, du SOA  
 
 - Faites le bilan de cette validation sur votre zone : quels sont les points d'amélioration ?  Si vous pouvez les réalisez, documentez les changements réalisés et montrez bien les screenshots du test de validation Zonemaster avant et après les modifications. 
 
