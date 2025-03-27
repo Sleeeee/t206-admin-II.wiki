@@ -202,4 +202,32 @@ Le Virtual Host `blog` n'est pas certifié HTTPS. Nous pouvons remédier à cela
 
 ## 4.3.  Obtention manuelle d'un certificat pour le domaine
 
-Si vous avez réalisé l'obtention d'un certificat wildcard, documentez la procédure et prouvez qu'elle fonctionne sur votre domaine (par ex. via des screenshots). 
+Si vous avez réalisé l'obtention d'un certificat wildcard, documentez la procédure et prouvez qu'elle fonctionne sur votre domaine (par ex. via des screenshots).
+
+Afin d'obtenir le certificat wildcard, nous exécutons la commande `certbot certonly --manual --preferred-challenges=dns --email \jstasjustin@gmail.com --agree-tos -d \*.m1-9.ephec-ti.be`. `certbot` nous demande alors d'introduire un Resource Record TXT dans la zone correspondante. Pour valider ce challenge, il suffit d'aller modifier le fichier de zone du conteneur `bind`. Avant de confirmer, il est intéressant de vérifier si le record est bien disponible depuis l'extérieur. Nous effectuons donc `dig _acme-challenge.m1-9.ephec-ti.be TXT`, qui nous renverra le RR correspondant : `_acme-challenge.m1-9.ephec-ti.be. 86400	IN TXT	"S-UlgTFnOxLwVzUd6ux8v7iXSVRO6sGaRcU0mrxAe5E"`. Nous pouvons à présent valider le challenge, et `certbot` nous renvoie une réponse positive : 
+
+```
+Successfully received certificate.
+Certificate is saved at: /etc/letsencrypt/live/m1-9.ephec-ti.be/fullchain.pem
+Key is saved at:         /etc/letsencrypt/live/m1-9.ephec-ti.be/privkey.pem
+This certificate expires on 2025-06-25.
+These files will be updated when the certificate renews.
+```
+
+Nous pouvons à présent vérifier la validité du certificat grâce à la commande `openssl x509 -noout -text -in /etc/letsencrypt/live/m1-9.ephec-ti.be/fullchain.pem`. Il a effectivement été signé par l'aurorité Let's Encrypt pour l'ensemble du domain m1-9.ephec-ti.be, comme visible ci-dessous : 
+
+```
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            05:7e:c2:c5:5f:1a:10:10:b3:34:7e:a8:9f:65:ad:85:54:63
+        Signature Algorithm: ecdsa-with-SHA384
+        Issuer: C = US, O = Let's Encrypt, CN = E6
+        Validity
+            Not Before: Mar 27 15:25:13 2025 GMT
+            Not After : Jun 25 15:25:12 2025 GMT
+        Subject: CN = *.m1-9.ephec-ti.be
+```
+
+La dernière étape est simplement d'indiquer le chemin correct du certificat et de la clé à `nginx`, et d'écouter les requêtes adressées au blog sur le port 443. L'ensemble du domaine est maintenant certifié HTTPS.
