@@ -251,6 +251,7 @@ ns.m1-9.ephec-ti.be.    3600    IN    A    54.36.181.34
        Vérifier la syntaxe et l'intégrité des Ressource Record et autres données
     - Test DNSSEC : 
        Valide la bonne mise en place du DNSSEC, en vérifiant les signatures, NSEC et différentes clés
+       Le point du DS n'est pas bon car la gestion des records DS n'est pas prise en charge pas la zone parente.
     - Test de délégation : 
        Vérifie la bonne mise en place de la délégation à notre name server autoritaire.
     - Test NameServer : 
@@ -322,14 +323,57 @@ Ce qui nous donne :
 ```
 m1-9.ephec-ti.be. IN DS 15938 13 2 161A7BC7ACE1BDBF4865F66D4F43E0AE6E6D769B3D69F8AD3BB0FE67C05FCF21
 ```
-- Reproduisez ici votre record DS. 
 
 ## 2.3. Tester la sécurisation d'une zone DNS
 
- - Documentez et commentez ici les résultats obtenus en validant votre configuration avec les trois outils mentionnés. 
+>Documentez et commentez ici les résultats obtenus en validant votre configuration avec les trois outils mentionnés. 
+
+Avec les sites https://dnssec-analyzer.verisignlabs.com/ et https://dnsviz.net/d/m1-9.ephec-ti.be/dnssec/
+
+Nous pouvons voir sur les screenshots suivant que tout le DNSSEC est en place sur notre sous-domaine m1-9.ephec-ti.be à part le hash DS depuis la zone parente, ce qui est prévu.
+
+```https://dnssec-analyzer.verisignlabs.com/m1-9.ephec-ti.be```
+
+![image](https://github.com/user-attachments/assets/2842be3f-780b-431d-875f-586eeb5831ae)
+
+
+```https://dnsviz.net/d/m1-9.ephec-ti.be/dnssec/```
+
+![m1-9 ephec-ti be-2025-03-27-13_12_59-UTC](https://github.com/user-attachments/assets/7b95db66-773d-431d-b86f-637f9f4bb7d7)
+
+Ensuite,
+
+Grâce au 
+
+```dig m1-9.ephec-ti.be +dnssec```
+
+Nous obtenons ce magnifique RRSIG qui nous confirme bien que le DNSSEC est en place.
+
+![image](https://github.com/user-attachments/assets/b48607b8-9f30-48f2-a359-a69bd629898a)
+
+Et la commande 
+
+```dig DNSKEY m1-9.ephec-ti.be +short```
+
+Nous permet de récupérer la clé publique du DNS :
+
+```257 3 13 Ld8aDKPvwwTV2h915OiRmIYREY3ObUJi//wpmHHUXxC1Ly7hexcxZlE4 nyPhhD4Wxj6kD3UO6pTgfcsgH+dvEA==```
+
 ## 2.4. Configurer un résolveur pour valider le DNSSEC
 
-- Quelle(s) instruction(s) Bind permettent de contrôler si un résolveur effectue une validation DNSSEC ou non?  
+>Quelle(s) instruction(s) Bind permettent de contrôler si un résolveur effectue une validation DNSSEC ou non?  
+
+Il s'agit de l'instruction :
+
+```dnssec-validation```
+
+qui spécifie si le résolveur doit valider les signatures ou non.
+
+Il existe la commande : 
+
+```trusted-keys````
+
+Avec laquelle on peut spécifier les clés de confiance à Bind.
 
 # Pour aller plus loin (facultatif)
 
