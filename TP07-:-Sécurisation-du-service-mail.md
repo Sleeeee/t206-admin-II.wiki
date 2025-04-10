@@ -51,8 +51,11 @@ L'échange IMAP est similaire : aucun paquet IMAP n'est transmis en clair, et do
 
 ![20250410_06h39m34s_grim](https://github.com/user-attachments/assets/166f5dc7-a4bc-46fb-b079-1f3558bd9f20)
 
-### Bonus
-Documentez les éventuels bonus mis en place.  
+### Bonus - TLS implicite
+
+Nous avons réfléchi à la possibilité de n'utiliser que du TLS implicite, pouvant instinctivement apporter une sécurité renforcée par le chiffrement intégral de la conversation. Cependant, nos recherches nous indique que c'est une idée assez maladroite. En effet, forcer le TLS implicite nécessiterait de fermer les [ports standards](https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml) proposés par l'IANA, et donc de ne pas suivre les conventions. Cela aurait comme conséquences de rejeter tous les clients mail essayant d'atteindre les ports TLS explicites, et donc de causer plus de problèmes qu'en résoudre. Nous avons donc écarté la possibilité d'utiliser exclusivement du TLS implicite, pour rester dans les meilleures pratiques d'Internet.
+
+### Bonus - PGP
 
 ## 2.2.  Authentification du domaine 
 
