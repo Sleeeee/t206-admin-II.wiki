@@ -85,9 +85,68 @@ Documentez et commentez le résultat MXToolbox de cette étape.
 
 ### 2.2.3. DKIM
 
-- Documentez brièvement les étapes de mise en place du DKIM. 
-- Validez cette configuration en montrant un en-tête de mail
-- Montrez et commentez le résultat de l'analyse DKIM Validator. 
+> Documentez brièvement les étapes de mise en place du DKIM. 
+
+> Validez cette configuration en montrant un en-tête de mail
+
+```
+Received: from mail.m1-9.ephec-ti.be (vps-8fa5d838.vps.ovh.net [54.36.181.34])
+	by relay-4.us-west-2.tx-prod (Postfix) with ESMTPS id DF941820FC8
+	for <RJBrFPMrD9inUu@dkimvalidator.com>; Thu, 10 Apr 2025 11:16:19 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=m1-9.ephec-ti.be;
+	s=mail; t=1744283777;
+	bh=RLOtFauKqxsaAZcUi4dd69+O8qpec0a4DxY28kkJrkY=; h=To:From:Subject;
+	b=m6LUh6CG0g0w6x+92F89jepdJuj9XrOBWSX4EB9InTTfbaLT5YoybI19DqVIvfgvj
+	 zwXQSPGHYAAcOjwwIbfDV9jIp2wdFxSNBJZi9v0KfEY8x4EpuBNgQ5RP+eeoFMtSJR
+	 43Srs1MUq/H6HGNQ5qvt3TAS9vItR4yn6FfmAqVmY1nmSNttNFp1ikPTmgtaOmP6QP
+	 BTqm76cLvh+2klO4RSgfg1K7h1PbFT/mkOHaWgied3wTOWBSlkvBjyjdStPBdk3+yQ
+	 Gm1JfxDVZmrMhZ37NGL9fs9eWkRkQF/ZN0WTT54d+E10jYjkw8ywkeZVMtOa+e3D90
+	 zRFe7cxTO42IQ==
+```
+
+> Montrez et commentez le résultat de l'analyse DKIM Validator. 
+
+```
+DKIM Signature
+
+Message contains this DKIM Signature:
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=m1-9.ephec-ti.be;
+	s=mail; t=1744283777;
+	bh=RLOtFauKqxsaAZcUi4dd69+O8qpec0a4DxY28kkJrkY=; h=To:From:Subject;
+	b=m6LUh6CG0g0w6x+92F89jepdJuj9XrOBWSX4EB9InTTfbaLT5YoybI19DqVIvfgvj
+	 zwXQSPGHYAAcOjwwIbfDV9jIp2wdFxSNBJZi9v0KfEY8x4EpuBNgQ5RP+eeoFMtSJR
+	 43Srs1MUq/H6HGNQ5qvt3TAS9vItR4yn6FfmAqVmY1nmSNttNFp1ikPTmgtaOmP6QP
+	 BTqm76cLvh+2klO4RSgfg1K7h1PbFT/mkOHaWgied3wTOWBSlkvBjyjdStPBdk3+yQ
+	 Gm1JfxDVZmrMhZ37NGL9fs9eWkRkQF/ZN0WTT54d+E10jYjkw8ywkeZVMtOa+e3D90
+	 zRFe7cxTO42IQ==
+
+
+Signature Information:
+v= Version:         1
+a= Algorithm:       rsa-sha256
+c= Method:          relaxed/simple
+d= Domain:          m1-9.ephec-ti.be
+s= Selector:        mail
+q= Protocol:        
+bh=                 RLOtFauKqxsaAZcUi4dd69+O8qpec0a4DxY28kkJrkY=
+h= Signed Headers:  To:From:Subject
+b= Data:            m6LUh6CG0g0w6x+92F89jepdJuj9XrOBWSX4EB9InTTfbaLT5YoybI19DqVIvfgvj
+	 zwXQSPGHYAAcOjwwIbfDV9jIp2wdFxSNBJZi9v0KfEY8x4EpuBNgQ5RP+eeoFMtSJR
+	 43Srs1MUq/H6HGNQ5qvt3TAS9vItR4yn6FfmAqVmY1nmSNttNFp1ikPTmgtaOmP6QP
+	 BTqm76cLvh+2klO4RSgfg1K7h1PbFT/mkOHaWgied3wTOWBSlkvBjyjdStPBdk3+yQ
+	 Gm1JfxDVZmrMhZ37NGL9fs9eWkRkQF/ZN0WTT54d+E10jYjkw8ywkeZVMtOa+e3D90
+	 zRFe7cxTO42IQ==
+Public Key DNS Lookup
+
+Building DNS Query for mail._domainkey.m1-9.ephec-ti.be
+Retrieved this publickey from DNS: v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq3ZZXEzJjbHOheP9yc0b1FnulUSSYicmnbz7+Z/+OrLYp/9dIhhyEui8gWgxlMMglFJbzKSz+cs6O7wdcG53vbmabyu0ZSq6y/x6IRo8Ea+b5xZiMV504XN2TkMxFtSZPgKMWEJl4HwetEQpEpf/EuSxcV9q58CPUDPCq8RrtDRIxGZXVSfedj1i6EJilzJmgw3ujP6jnTqOgKxKo2t9RgxJeEK4Zs8sHUD3OpLeAm0UmYkMxoTDn1T8UiwMnsmKBBPcceIq+lS2iw48dirKhTZCQ+5ll0pmQ1VVL6rJ+mHhD+4HB8vjjRUcyCO+5pnXyrQI9CNxI2c6WCl3gOg/PwIDAQAB
+Validating Signature
+
+result = pass
+Details: 
+```
+
+L'outil DKIMValidator nous demande d'envoyer un email à une adresse qu'il nous fournit. Une fois reçu, il montre que le mail possède effectivement une signature DKIM. Il va ensuite consulter le Resource Record publié par le server DNS correspondant à la clé publique DKIM, afin de prouver que le message a effectivement été émis par le serveur mail du domaine.
 
 ### 2.2.4. DMARC
 
@@ -106,4 +165,8 @@ Pour tester l'envoi d'un email suspect, nous rédigeons depuis une adresse mail 
 ![20250410_08h50m47s_grim](https://github.com/user-attachments/assets/052a1b64-bf97-4650-8f3e-73e886e6691f)
 
 # 3. Serveur mail secondaire (bonus)
-Si vous avez mis en place un serveur mail secondaire, documentez la configuration choisie.  
+> Si vous avez mis en place un serveur mail secondaire, documentez la configuration choisie.
+
+Un second serveur mail a été mis en place. Son nom DNS `mail2.m1-9.ephec-ti.be.` a été intégré à la configuration de `bind` avec une priorité de 20, et une procédure identique à celle du premier serveur a été suivie. Voici maintenant le résultat renvoyé par MXToolBox : 
+
+![20250410_13h19m28s_grim](https://github.com/user-attachments/assets/fc6fdd71-bb63-43c6-9000-5d629f8bdb14)
