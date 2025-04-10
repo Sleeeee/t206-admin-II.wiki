@@ -57,6 +57,22 @@ Nous avons réfléchi à la possibilité de n'utiliser que du TLS implicite, pou
 
 ### Bonus - PGP
 
+Pour améliorer davantage la sécurité de nos échanges mail, nous avons mis en place du chiffrement bout-en-bout grâce à PGP. Pour celà, nous avons utilisé un plugin Thunderbird, nous permettant de créer des paires de clés. Pour chiffrer un message, un utilisateur devra employer la clé publique de son destinataire. Ce dernier n'aura qu'à utiliser sa clé privée pour déchiffrer le message. Une fois ce mécanisme mis en place, nous pouvons observer que les mails envoyés sont à présent chiffrés dans le stockage du serveur mail : 
+
+```
+-----BEGIN PGP MESSAGE-----
+
+wcDMA/UcaMX7CilJAQwAxm4oMkuWGWQgAw17WTGg9wuqLhIZvUPPdJmXUDF7ui8/CHxxXzZRtzdp
+u8bGLRLufJ/2C2uwTcjyxM3xvkDIbZqehN5+GPD3+wAIiIh1zhIOXkcmooXegKHZ74L23mv2vB78
+IQ+CDL1iMOS+g6tB4xexIt1h/sEm/L5kXPm5aKRaLOOQ91oSVHXJCmOx8EUiZiRlhrYoSbNCinnA
+srlwY8PnAHgCBxDJlvETN4Y4tK+Tk6OwK2m6egrsaR2CjiFqk5dSZk2Ek3c4U7N3bhg0zj/JzZLC
+vZcwLlvqJ3TCJoc7k/QP0hCvFLHSbVspnm+VjT9LaoVog3VnP5Q7a/T49zBq6jfySwhyQaFwL7cS
+...
+-----END PGP MESSAGE-----
+```
+
+Le corps du mail est maintenant chiffré, et ne peut être déchiffré que par le MUA du destinataire, possédant la clé privée.
+
 ## 2.2.  Authentification du domaine 
 
 ### 2.2.1. L'alignement des records MX-PTR-A 
@@ -84,6 +100,10 @@ Documentez et commentez le résultat MXToolbox de cette étape.
 - Documentez brièvement l'activation et la configuration de SpamAssassin.  
 - Validez son fonctionnement via la réception d'un email valide
 - Validez son fonctionnement via la réception d'un email suspect
+
+Pour tester l'envoi d'un email suspect, nous rédigeons depuis une adresse mail externe, un email contenant la chaine de caractères `XJS*C4JDBQADN1.NSBN3*2IDNEN*GTUBE-STANDARD-ANTI-UBE-TEST-EMAIL*C.34X` dans le corps de l'email, comme conseillé par [SpamAssassin](https://spamassassin.apache.org/gtube/). En consultant la boite mail du destinataire, nous observons directement que le mail se trouve dans le dossier de spam : 
+
+![20250410_08h50m47s_grim](https://github.com/user-attachments/assets/052a1b64-bf97-4650-8f3e-73e886e6691f)
 
 # 3. Serveur mail secondaire (bonus)
 Si vous avez mis en place un serveur mail secondaire, documentez la configuration choisie.  
