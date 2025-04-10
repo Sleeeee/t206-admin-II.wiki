@@ -28,10 +28,28 @@ Documentez brièvement la répartition de vos services sur les différents VPS, 
 
 ### Réponses aux questions
 
-- Indiquez et analyser les ports ouverts pour le chiffrement du mail
-- Analysez votre capture WiresharkDémarrez une capture Wireshark sur votre poste client avant d'envoyer un message depuis un compte de votre domaine, puis de le recevoir.  
-	- Pour l'envoi, quel est le numéro de port utilisé?  S'agit-il de TLS implicite ou explicite (voir STARTTLS) ?
-	- Même question pour la réception.  
+> Indiquez et analyser les ports ouverts pour le chiffrement du mail
+
+Les différents ports concernent chacun un protocole mail. Nous ferons ici la différence entre les protocoles en TLS excplicite, qui initient une conversation en clair, et puis démarrent le chiffrement par l'utilisation du flag STARTTLS, et les protocoles en TLS implicite, qui chiffrent la communication dès le début, ce qui veut dire qu'aucun STARTTLS n'est envoyé. Voici les différents ports associés au service mail : 
+
+- 25 : SMTP explicite
+- 143 : IMAP explicite
+- 465 : ESMTP implicite
+- 587 : ESMTP explicite
+- 993 : IMAP implicite
+
+> Analysez votre capture WiresharkDémarrez une capture Wireshark sur votre poste client avant d'envoyer un message depuis un compte de votre domaine, puis de le recevoir.  
+> Pour l'envoi, quel est le numéro de port utilisé?  S'agit-il de TLS implicite ou explicite (voir STARTTLS) ?
+
+Sur la capture Wireshark ci-dessous, nous observons que la communication débute directement en TLS (le Client Hello se trouve directement après la poignée de main TCP). Aucun paquet n'est transmis directement en SMTP clair, et l'échange est effectué avec le port 465 du serveur, il s'agit donc de TLS implicite.
+
+![wireshark_mail](https://github.com/user-attachments/assets/6279007e-3188-420c-8ebd-32b90c5f113a)
+
+> Même question pour la réception.
+
+L'échange IMAP est similaire : aucun paquet IMAP n'est transmis en clair, et donc aucun STARTTLS n'est envoyé. Le serveur utilise le port 993 pour la conversation, indiquant un TLS implicite.
+
+![20250410_06h39m34s_grim](https://github.com/user-attachments/assets/166f5dc7-a4bc-46fb-b079-1f3558bd9f20)
 
 ### Bonus
 Documentez les éventuels bonus mis en place.  
