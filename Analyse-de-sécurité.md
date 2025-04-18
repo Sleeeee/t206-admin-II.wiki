@@ -6,6 +6,22 @@ Comme présenté sur le diagramme, nous observons que l'infrastructure comporte 
 
 ## Vulnérabilités et menaces
 
+Ici nous allons séparer la partie machine hôte (vps) et les services hébergés dessus, puisque qu'une fois la machine hôte compromise d'une manière ou d'une autre, les services suivent.
+
+### Le VPS
+
+Les risques physiques : 
+
+- Inondation
+- Incendie
+- Tremblement de terre
+- Destruction stratégique en cas de guerre
+- Intrusion par accès matériel
+
+Les risques software :
+
+- 
+
 ## Analyse des risques
 
 ## Contre-mesures
