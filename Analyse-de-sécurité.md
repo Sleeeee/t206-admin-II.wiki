@@ -101,7 +101,7 @@ Mail :
 |----|-----------------------------------------|-------------|--------|-----------------------|----------------|
 | 1  | Déni de service                         |   fort          |  fort     |     élevée                 | changer le port ssh, mise en place de fail2ban, SpamAssassin et Firewall              |
 | 2  | Pertes de données ( Défaillance matériel, incident climatique) | faible  |  fort     |    moyenne  | Procédure de contrôle du matériel, Garder un oeil sur l'hébergement OVH, Prévoir des unités de Back up sur un autre site physique  |
-| 3  | Accès non autorisé par réseau           |  fort           | fort     |     élevée                 | Changer le port SSH, Instaurer l'accès par clé ssh, fail2ban, Parefeu, Sécurisation des accès administrateur  |
+| 3  | Accès non autorisé par réseau           |  fort           | fort     |     élevée                 | Changer le port SSH, Instaurer l'accès par clé ssh, fail2ban, Parefeu, Sécurisation des accès administrateur (enlever la connexion par mot de passe, ...)  |
 | 4  | Spam et phishing                        |   moyen          |  faible  |   faible                   | SPAMAssassin, DMARC , DKIM , SPF, firewall              |
 | 5  | Injection de SQL                        |   moyen          | faible   |    faible                  | Sécurisation des champs d’input |
 | 6  | Intrusion physique dans le local serveur|   faible          |  fort    |   faible                  | Mettre en place des procédures et former le personnel préventivement, dans notre cas, s'informer sur la fiabilité de notre hébergeur |
@@ -146,9 +146,34 @@ Mail :
 
 ## Contre-mesures
 
+- Mettre à jour constamment le vps et les différents services (n'est pas dans le tableau car général)
 - Mise en place des sécurités SSH(clé et port) - DDOS et Accès non autorisé
    
+   Nous allons donc changer le port par défaut de SSH du VPS. Ensuite nous mettons en place le fait de pouvoir se connecter grâce à une clé SSH. Et nous enlevons la possibilité de se connecter par mot de passe.
+   
+   Nous documenterons donc quel port par défaut aura été choisi et qui aura les accès ssh pour se connecter sur la machine directement.
+   Nous mettons en place un monitoring pour checker si quelqu'un de non autorisé essaye de se connecter vie le port par défaut de ssh et le nouveau que nous avons mis en place.
+-  Mettre en place fail2ban nous permettrait d'automatiser le bannissement des ip source de tentative de connexion suspicieuse et de toute tentative de DDOS.
+
+    Mettre en place les logs des adresses ip ban par fail2ban et faire des backups de ces logs. 
+-  Mettre en place tout le côté cryptographie
+
+    Nous créons automatiquement un certificat https avec letsencrypt pour notre service web et mail. L'utilisation de TLS (implicite et explicite) pour notre service mail est de mise.
+
+   Nous faisons un checking automatique toutes les 6 heures du certificat letsencrypt (comme préconise leur documentation).
+   Documentation d'où se trouve le certificat letsencrypt.
+- La mise en place de Backup
+
+   Nous mettons en oeuvre une solution de backup sur un site tiers.
+
+   Nous documentons les personnes responsables de ces backups, celles qui y ont accès, le lieu du stockage.
+   Une procédure précise de backup est mise en place.
+
+- Accès régulé du site de stockage de backup
+
+  Mise en place de logs d'accès au local grâce à des cartes magnétiques nominatives.
 
 ## Gestion des risques résiduels et procédures de détection/réaction/récupération 
+
 
 ## Amélioration continue
