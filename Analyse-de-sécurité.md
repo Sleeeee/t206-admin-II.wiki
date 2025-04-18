@@ -99,7 +99,7 @@ Mail :
 
 | #  | Menace                                  | Probabilité | Impact | Estimation du risque | Contre-mesure |
 |----|-----------------------------------------|-------------|--------|-----------------------|----------------|
-| 1  | Déni de service                         |   fort          |  fort     |     élevée                 | changer le port ssh, mise en place de fail2ban, SpamAssassin               |
+| 1  | Déni de service                         |   fort          |  fort     |     élevée                 | changer le port ssh, mise en place de fail2ban, SpamAssassin et Firewall              |
 | 2  | Pertes de données ( Défaillance matériel, incident climatique) | faible  |  fort     |    moyenne  | Procédure de contrôle du matériel, Garder un oeil sur l'hébergement OVH, Prévoir des unités de Back up sur un autre site physique  |
 | 3  | Accès non autorisé par réseau           |  fort           | fort     |     élevée                 | Changer le port SSH, Instaurer l'accès par clé ssh, fail2ban, Parefeu, Sécurisation des accès administrateur  |
 | 4  | Spam et phishing                        |   moyen          |  faible  |   faible                   | SPAMAssassin, DMARC , DKIM , SPF, firewall              |
@@ -107,6 +107,8 @@ Mail :
 | 6  | Intrusion physique dans le local serveur|   faible          |  fort    |   faible                  | Mettre en place des procédures et former le personnel préventivement, dans notre cas, s'informer sur la fiabilité de notre hébergeur |
 | 7  | Intrusion dans le local des backups     |    faible        | fort     |   moyenne                  | Ne pas ébruiter son emplacement, Mettre en place des procédures et former le personnel autorisé, préventivement |
 | 8  | Vol de données car données en clair     |    moyen         | fort     |   élevé                         | HTTPS, TLS (implicite, explicite), pas de serveur en openRelay, séparer la DB de la machine hôte du site web |
+
+### Nous priorisons donc les points 1 ,3 et 8
 
 ### Explications :
 
@@ -140,7 +142,12 @@ Mail :
 
     Nous fixons donc la priorité en **élevé**.
 
+
+
 ## Contre-mesures
+
+- Mise en place des sécurités SSH(clé et port) - DDOS et Accès non autorisé
+   
 
 ## Gestion des risques résiduels et procédures de détection/réaction/récupération 
 
