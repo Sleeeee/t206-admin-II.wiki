@@ -1,3 +1,6 @@
+ARENS Benjamin, STAS Justin, VANDERMEULEN Arnaud
+
+
 ## Identification des biens
 
 ![vps_network](https://github.com/user-attachments/assets/83cbacbc-4e5c-458c-8248-46cba79c95cc)
@@ -76,7 +79,7 @@ Mail :
 
   - Interception d'un mail et modification de son contenu
   - ID spoofing
-    Se faire passer pour une autre adresse mail source et envoyer des spams
+    Se faire passer pour une autre adresse mail source et envoyer des spams ou des mails de phishing
   - Mauvaise configuration des serveurs
   
  Menaces sur la disponibilité :
@@ -96,14 +99,46 @@ Mail :
 
 | #  | Menace                                  | Probabilité | Impact | Estimation du risque | Contre-mesure |
 |----|-----------------------------------------|-------------|--------|-----------------------|----------------|
-| 1  | Déni de service                         |   fort          |  fort      |                       |                |
-| 2  | Pertes de données                       |   moyen          |  faible      |                       |                |
-| 3  | Accès non autorisé par réseau           |  moyen           | fort     |                       |                |
-| 4  | Spam et phishing                        |   moyen          |  Faible      |                       |                |
-| 5  | Injection de SQL                        |   moyen          | faible       |                       |                |
-| 6  | Intrusion physique dans le local serveur|   moyen          |  fort     |                       |                |
-| 7  | Intrusion dans le local des backups     |    faible         | TRES FORT       |                       |                |
+| 1  | Déni de service                         |   fort          |  fort     |     élevée                 | changer le port ssh, mise en place de fail2ban, SpamAssassin               |
+| 2  | Pertes de données ( Défaillance matériel, incident climatique) | faible  |  fort     |    moyenne  | Procédure de contrôle du matériel, Garder un oeil sur l'hébergement OVH, Prévoir des unités de Back up sur un autre site physique  |
+| 3  | Accès non autorisé par réseau           |  fort           | fort     |     élevée                 | Changer le port SSH, Instaurer l'accès par clé ssh, fail2ban, Parefeu, Sécurisation des accès administrateur  |
+| 4  | Spam et phishing                        |   moyen          |  faible  |   faible                   | SPAMAssassin, DMARC , DKIM , SPF, firewall              |
+| 5  | Injection de SQL                        |   moyen          | faible   |    faible                  | Sécurisation des champs d’input |
+| 6  | Intrusion physique dans le local serveur|   faible          |  fort    |   faible                  | Mettre en place des procédures et former le personnel préventivement, dans notre cas, s'informer sur la fiabilité de notre hébergeur |
+| 7  | Intrusion dans le local des backups     |    faible        | fort     |   moyenne                  | Ne pas ébruiter son emplacement, Mettre en place des procédures et former le personnel autorisé, préventivement |
+| 8  | Vol de données car données en clair     |    moyen         | fort     |   élevé                         | HTTPS, TLS (implicite, explicite), pas de serveur en openRelay, séparer la DB de la machine hôte du site web |
 
+### Explications :
+
+1. Vu qu'au sein de notre VPS, notre contenu principal est un site web, que nous hébergeons notre propre serveur DNS et que nous avons de quoi envoyer des mails en utilisant une adresse de l'entreprise. Rendre Hors service l'un de nos services serait dévastateur pour la boîte. Si c'est le VPS, plus aucun service ne fonctionnerait. Si c'est le DNS, plus aucun autre service ne fonctionnerait. Si c'est le WEB, le contenu disponible pour les clients ne leur serait plus accessible et enfin, sans adresse mail, nous ne pouvons pas communiquer de manière professionnelle. 
+
+    La priorité est donc **élevée**.
+
+2. Si nos données sont perdues à cause d'une défaillance matérielle ou naturelles, l'impact serait catastrophique pour nous. Comme l'hébergement se fait en externe, nous plaçons toute notre confiance en notre partenaire ( même si leur site a brûlé il y'a quelques années). 
+
+    La priorité est donc **moyenne** vu le grand impact sur notre entreprise.
+
+3. Comme nous sommes partenaire d'un hébergement connu, nous nous attendons à ce que les failles de sécurité de nos VPS soient écumées. Et si une personne mal intentionnée prenait le contrôle de nos VPS, ce serait catastrophique pour nous. 
+
+    La priorité est donc **élevée**.
+
+4. Le spam et le phishing sont es pratiques plutôt courantes, mais nous ne sommes que trois dans l'entreprise, ce qui réduit les risques. Et qui plus est, 3 personnes sensibilisées aux risques liés aux mails. 
+
+    La priorité est donc **faible**.
+
+5. Les injections de SQL sont aussi monnaies courantes mais n'ayant aucune données sensible et une base de données limitée, la priorité est **faible ** 
+
+6. Une intrusion physique dans les locaux de notre hébergeur aurait un énorme impact sur nos services. Mais au vu de la renommée de notre partenaire et de la confiance que nous y portons, nous n'attendons qu'une faible probabilité de cette menace. 
+
+    La priorité est donc **moyenne**.
+
+7. Une intrusion physique dans les locaux contenants les backup, serait dévastatrice. Mais, notre entreprise n'ayant aucune renommée, nous considérons pour l'instant que la probabilité est faible.
+
+    La Priorité est donc **faible**.
+
+8. Un vol de données est quelque chose de facile à faire quand les communications ne sont pas chiffrées. Notre estimation de la probabilité est moyenne, et ce serait une catastrophe pour nous.
+
+    Nous fixons donc la priorité en **élevé**.
 
 ## Contre-mesures
 
