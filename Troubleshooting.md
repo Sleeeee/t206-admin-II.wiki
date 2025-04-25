@@ -109,6 +109,13 @@ Dans cette section, vous listez systématiquement tous les symptômes collectés
 - la commande ou l'outil utilisé, et dans quel contexte (machine source et machine cible notamment)
 - le résultat obtenu  (screenshot)
 - la conclusion que vous tirez de cette étape d'analyse
+BEN : 
+quand j'essaye de lancer le fichier compose.yaml j'ai une erreur ![[Pasted image 20250425143550.png]]
+il est probable que le fichier mail.server.env n'ai pas le bon nom![[Pasted image 20250425143652.png]]
+comme ici ont vois qu'il a l'extention .txt je vais donc modififer sa en retirant le .txt
+![[Pasted image 20250425143755.png]]
+
+
 
 ## Exemple de premier symptôme
 - Commande : depuis un poste client sur Internet, effectuer un ```ping www.lx-y.ephec-ti.be```. 
