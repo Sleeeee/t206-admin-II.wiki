@@ -175,5 +175,14 @@ Mail :
 
 ## Gestion des risques résiduels et procédures de détection/réaction/récupération 
 
+- RPO (Recovery Point Objective) : 
+
+  Nous décidons d'accepter une perte de maximum 12h de données. 24 Heures serait acceptable mais nous ne pouvons pas nous permettre de manquer de fiabilité auprès de notre clientèle.
+
+- RTO (Recovery Time Objective) : 
+
+  En terme de temps de récupération acceptable, 4 heures est le maximum en comptant la réaction, la détection et l'analyse. Nous nous devons de garder une image de marque auprès de nos clients.
 
 ## Amélioration continue
+
+Notre cybersecurity engineer sera chargé de s'informer continuellement sur les nouvelles failles connues, les nouvelles technologies sur le marché et de veiller à maintenir les défenses efficaces et à jour. Une demande régulière auprès d'hackeur éthiques afin de trouver de nouvelles failles, sera faite.  
