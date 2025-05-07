@@ -141,10 +141,19 @@ Donner les étapes pour corriger le bug.
 # 5. Validation
 
 ## Procédure
-Documentez les étapes d' procédure de validation pour s'assurer que le bug est bien solutionné.  
-1.  Commande 1 - résultat attendu
-2. Commande 2 - résultat attendu
-3. ... 
+>Documentez les étapes d' procédure de validation pour s'assurer que le bug est bien solutionné.  
+
+1. En premièr lieu, nous allons vérifier que le container est bien lancé grâce à :
+```sudo docker container ls```
+2. Voir si notre thunderbird est connecté à la boite mail ?
+3. voir si je peux envoyer des mails ?
 
 ## Vérification
-- Appliquez votre procédure et prouvez, en copiant ou en montrant un screenshot du résultat de chaque commande, que votre problème est résolu.  
+>Appliquez votre procédure et prouvez, en copiant ou en montrant un screenshot du résultat de chaque commande, que votre problème est résolu.  
+
+
+1. Nous effectuons donc "sudo docker container ls" et vous pouvez voir que sur la dernière ligne, le conteneur mail est "up"
+
+![image](https://github.com/user-attachments/assets/3cc70f46-fca7-4cdb-9f74-4d3b83b4bf53)
+
+2.
