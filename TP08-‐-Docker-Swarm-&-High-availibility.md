@@ -1,5 +1,9 @@
 # TP8 :  Docker Swarm & High availability
 
+Noms des auteurs : ARENS Benjamin, STAS Justin, VANDERMEULEN Arnaud
+
+Date de réalisation : 08/05/25
+
 # 1.  Publier une image Docker sur Docker Hub
 
 > Documentez brièvement l'image que vous avez conçue et publiée sur le Docker Hub, ainsi que les vérifications effectuées pour valider son fonctionnement.
