@@ -18,7 +18,7 @@ Après avoir initialisé le cluster avec `docker swarm init`, nous avons partag�
 
 ```
 ID                            HOSTNAME    STATUS    AVAILABILITY   MANAGER STATUS   ENGINE VERSION
-ujsfnb7xnz5d7fpm6zpjny0vl     VPSarnaud   Ready     Active                          28.0.1
+ujsfnb7xnz5d7fpm6zpjny0vl     VPSarnaud   Ready     Active         Reachable        28.0.1
 i5i9rcrn00yb7mo7k7r5htigt     benvps      Ready     Active         Reachable        28.1.1
 obteu6wm85d6osb4avpoqms6o *   m19-j       Ready     Active         Leader           28.0.2
 ```
