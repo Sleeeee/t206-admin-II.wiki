@@ -27,13 +27,58 @@ obteu6wm85d6osb4avpoqms6o *   m19-j       Ready     Active         Leader       
 
 > Comment changer le type d'un node? 
 
+Les commandes permettant de faire alterner le statut d'une node entre manager et worker sont `docker node promote` et `docker node demote`.
+
 > Quelles commandes `docker node` sont disponibles, et lesquelles pourraient vous être utiles ? 
+
+Afficher le menu d'aide des nodes se fait par l'exécution de `docker node --help`. Voici le résultat disponible à l'écran : 
+```
+Usage:  docker node COMMAND
+
+Manage Swarm nodes
+
+Commands:
+  demote      Demote one or more nodes from manager in the swarm
+  inspect     Display detailed information on one or more nodes
+  ls          List nodes in the swarm
+  promote     Promote one or more nodes to manager in the swarm
+  ps          List tasks running on one or more nodes, defaults to current node
+  rm          Remove one or more nodes from the swarm
+  update      Update a node
+```
+Toutes ces commandes pourraient nous être utiles, en particulier `inspect` permettant d'obtenir des détails particuliers sur la node, ou bien `ps` qui pourra nous informer du statut des services sur cette node.
 
 > Après avoir lancé pour la première fois votre service, sur quels nodes ce service est-il exécuté?  Comment avez-vous obtenu la réponse ?
 
-> Le service a été lancé sur un port spécifique.  Sur quel(s) VPS ce port est-il ouvert ? 
+Notre service a été créé avec `docker service create --name nginx -p 8080:80 --replicas 3 slyven/woodytoys:nginx-0.1` .Nous pouvons observer son état grâce à la commande `docker service ps nginx` : 
+```
+ID             NAME      IMAGE                        NODE        DESIRED STATE   CURRENT STATE            ERROR     PORTS
+o0et6dzzivig   nginx.1   slyven/woodytoys:nginx-0.1   VPSarnaud   Running         Running 25 seconds ago
+rc5818vgn4m5   nginx.2   slyven/woodytoys:nginx-0.1   benvps      Running         Running 25 seconds ago
+ntfawrat3810   nginx.3   slyven/woodytoys:nginx-0.1   m19-j       Running         Running 25 seconds ago
+```
+
+> Le service a été lancé sur un port spécifique.  Sur quel(s) VPS ce port est-il ouvert ?
+
+Le port est ouvert sur tous les VPS qui déploient effectivement le service. Dans ce cas-ci, nos trois VPS ont le port ouvert car chacun fait tourner une réplique du service.
 
 > Que se passe-t'il si vous stoppez un node ?  Et si vous aviez 'scalé' votre service à un seul replica et que vous stoppez le node sur lequel il tourne ?
+
+Pour simuler l'arrêt d'une node, nous utilisons la commande `docker node update --availability drain m19-j`. En effectuant une seconde fois `docker service ps nginx`, nous observons qu'une node a automatiquement repris la main en déployant une seconde instance du service : 
+```
+ID             NAME          IMAGE                        NODE        DESIRED STATE   CURRENT STATE           ERROR     PORTS
+o0et6dzzivig   nginx.1       slyven/woodytoys:nginx-0.1   VPSarnaud   Running         Running 8 minutes ago
+rc5818vgn4m5   nginx.2       slyven/woodytoys:nginx-0.1   benvps      Running         Running 8 minutes ago
+iz877kis60eh   nginx.3       slyven/woodytoys:nginx-0.1   benvps      Running         Running 1 second ago
+ntfawrat3810    \_ nginx.3   slyven/woodytoys:nginx-0.1   m19-j       Shutdown        Shutdown 1 second ago
+```
+
+Si nous réduisons le nombre de répliques à 1 avec `docker service update nginx --replicas 1`, et puis que nous drainons la node faisant tourner le service, nous observons encore une fois qu'un autre VPS a pris le relai en déployant lui-même ce service : 
+```
+ID             NAME          IMAGE                        NODE        DESIRED STATE   CURRENT STATE            ERROR     PORTS
+f092avpqijw0   nginx.1       slyven/woodytoys:nginx-0.1   benvps      Running         Running 6 seconds ago
+o0et6dzzivig    \_ nginx.1   slyven/woodytoys:nginx-0.1   VPSarnaud   Shutdown        Shutdown 6 seconds ago
+```
 
 # 3. DNS Round robin
 
