@@ -36,7 +36,15 @@ Ces modifications permettent d'aiguiller les requêtes à travers le réseau de 
 
 # 2. Communication Asynchrone
 
-> Expliquez comment vous avez mis en place votre messagerie RabbitMQ. Qui émets les messages? Que contiennent-ils? Qui les reçoit? N'hésitez pas à illustrer vos explications par un schéma. 
+> Expliquez comment vous avez mis en place votre messagerie RabbitMQ. Qui émet les messages? Que contiennent-ils? Qui les reçoit? N'hésitez pas à illustrer vos explications par un schéma. 
+
+L'implémentation d'un message broker dans notre infrastructure est assez rudimentaire. Nous disposerons d'un seul conteneur Flask comme émetteur de messages dans la file, d'un conteneur RabbitMQ pour la gestion de la file, et de plusieurs workers (basés sur une image Python) qui auront pour but de récupérer les messages et d'effectuer la tâche nécessaire.
+
+Nous avons mis en pratique une seule tâche, à savoir la création de commandes (`/api/orders/do`). L'unique émetteur de messages sera donc le conteneur `api_orders`, qui enverra les paramètres nécessaires à la création de commandes : l'ID de commande ainsi que le produit concerné. Voici un schéma de cette architecture : 
+
+![scalability](https://github.com/user-attachments/assets/4a12f2fb-a5c1-4131-aadd-e7ae7c1d3945)
+
+Pour intégrer RabbitMQ, nous commençons par ajouter un conteneur sur base de l'image officielle `rabbitmq` à notre Compose.
 
 > Documentez votre configuration RabbitMQ et indiquez ce que vous avez du changer au niveau du code ou de la configuration des éléments pré-existants de votre infrastructure. 
 
