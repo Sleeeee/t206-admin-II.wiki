@@ -84,6 +84,45 @@ o0et6dzzivig    \_ nginx.1   slyven/woodytoys:nginx-0.1   VPSarnaud   Shutdown  
 
 > Documentez la mise en oeuvre du Round Robin DNS, et montrez qu'il fonctionne en documentant les commandes ou manipulations de validation.   
 
+Pour implémenter le DNS en round-robin, nous avons simplement modifié le fichier de zone de bind9 en indiquant les adresses IP de nos trois VPS au nom `www.m1-9.ephec-ti.be` : 
+```
+www	150	IN	A	54.36.181.34
+www	150	IN	A	54.36.182.6
+www	150	IN	A	54.36.183.174
+```
+Pour valider le fonctionnement du round-robin, on peut dans un premier temps s'assurer que les trois adresses IP sont retournées en exécutant un dig : 
+```
+;; QUESTION SECTION:
+;www.m1-9.ephec-ti.be.		IN	A
+
+;; ANSWER SECTION:
+www.m1-9.ephec-ti.be.	150	IN	A	54.36.182.6
+www.m1-9.ephec-ti.be.	150	IN	A	54.36.181.34
+www.m1-9.ephec-ti.be.	150	IN	A	54.36.183.174
+```
+Pour s'assurer que les adresses sont retournées chacune tour à tour, nous pouvons envoyer des pings successifs au nom de domaine, et vérifier que l'adresse demandée soit différente à chaque fois (il peut être nécessaire d'attendre quelques secondes entre chaque requête) : 
+```
+[justin@z13 ~]$ ping www.m1-9.ephec-ti.be
+PING www.m1-9.ephec-ti.be (54.36.182.6) 56(84) bytes of data.
+64 bytes from vps-fd59ded6.vps.ovh.net (54.36.182.6): icmp_seq=1 ttl=49 time=1060 ms
+64 bytes from vps-fd59ded6.vps.ovh.net (54.36.182.6): icmp_seq=2 ttl=49 time=51.2 ms
+64 bytes from vps-fd59ded6.vps.ovh.net (54.36.182.6): icmp_seq=3 ttl=49 time=1621 ms
+64 bytes from vps-fd59ded6.vps.ovh.net (54.36.182.6): icmp_seq=4 ttl=49 time=575 ms
+[justin@z13 ~]$ ping www.m1-9.ephec-ti.be
+PING www.m1-9.ephec-ti.be (54.36.183.174) 56(84) bytes of data.
+64 bytes from vps-33a30cda.vps.ovh.net (54.36.183.174): icmp_seq=1 ttl=48 time=267 ms
+64 bytes from vps-33a30cda.vps.ovh.net (54.36.183.174): icmp_seq=2 ttl=48 time=1056 ms
+64 bytes from vps-33a30cda.vps.ovh.net (54.36.183.174): icmp_seq=3 ttl=48 time=1030 ms
+64 bytes from vps-33a30cda.vps.ovh.net (54.36.183.174): icmp_seq=4 ttl=48 time=2033 ms
+[justin@z13 ~]$ ping www.m1-9.ephec-ti.be
+PING www.m1-9.ephec-ti.be (54.36.181.34) 56(84) bytes of data.
+64 bytes from 54.36.181.34: icmp_seq=1 ttl=48 time=2078 ms
+64 bytes from 54.36.181.34: icmp_seq=2 ttl=48 time=2056 ms
+64 bytes from 54.36.181.34: icmp_seq=3 ttl=48 time=1546 ms
+64 bytes from 54.36.181.34: icmp_seq=4 ttl=48 time=544 ms
+```
+Comme démontré ci-dessus, chaque adresse répond effectivement tour à tour comme attendu.
+
 # 4. Pour aller plus loin
 
 > Documentez vos recherches, manipulations et conclusions sur les trois points d'approfondissement proposés si vous les avez réalisés.  
