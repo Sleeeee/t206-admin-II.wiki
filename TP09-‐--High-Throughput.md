@@ -80,6 +80,28 @@ Nos résultats, 19 et 17 secondes, sont assez similaires dans les deux cas. C'es
 # 2. Mise en place d'une cache
 
 > Documentez la mise en place du service Redis
+
+Afin d'intégrer Redis à notre stack, nous pouvons commencer par ajouter un conteneur dédié au service en ajoutant ces lignes à `docker-compose.yaml` : 
+```
+redis:
+  image: redis
+  deploy:
+    mode: replicated
+    replicas: 3
+```
+Cela permet d'initialiser une base de données Redis sur les trois VPS pour une utilisation optimisée des données dont le calcul est lourd et l'utilisation fréquente. Ces caractéristiques correspondent notamment à notre requête `last_product`, dont nous allons démontrer l'ajout des résultats en cache. Pour réaliser cela, nous ajoutons `redis` au `requirements.txt` du conteneur Flask, et initialisons une connexion avec Redis dans le fichier main.py : 
+```
+r = redis.Redis(host='redis', port=6379, db=0)
+```
+À présent, il ne nous reste plus qu'à ajouter la logique correspondante : lors d'une requête, on commencera par vérifier si le dernier produit se trouve en cache : 
+```
+cached_data = r.get("last_product")
+```
+Si c'est le cas (`cached_data != None`), Flask renverra directement cette valeur. Sinon, il faudra exécuter la lourde requête MySQL. Une fois le résultat récupéré, on le place en cache pour une utilisation future : 
+```
+r.setex("last_product", 60, last_product)
+```
+
 > Documentez les mesures de performances obtenues après cette modification. 
 > Analysez ces mesures : Est-ce que cette cache améliore les performances ? de combien ?
 
