@@ -15,7 +15,7 @@ L'objectif du Swarm est de rendre disponible des services de manière constante 
 
 > Documentez sur votre Wiki les flux de données présents, en vous basant sur un schéma commenté.  
 
-![stack](https://github.com/user-attachments/assets/730236f1-5570-44aa-a91c-3db04e92def8)
+![stack](https://github.com/user-attachments/assets/91b86047-ab46-4321-8c10-49716089442e)
 
 Chaque encart correspond à un conteneur Docker déployant le service indiqué, nommé identiquement sur le schéma et dans le fichier Compose. Ici, les différents services sont le reverse proxy (nginx), le frontend (nginx également), l'API (Flask), et la base de données (MySQL). Les nombres inscrits correspondent aux ports des serveurs (par exemple la db est contactée par l'API sur son port 3306, et l'API utilisera un port client).
 
