@@ -73,7 +73,9 @@ real    0m16.834s
 user    0m0.010s
 sys    0m0.058s
 ```
-Nos résultats, 19 et 17 secondes, sont assez similaires dans les deux cas. C'est malheureusement un résultat attendu, car en effet, le fait de disposer de plusieurs serveurs permet une grande disponibilité, mais n'assure aucunement une amélioration de performance, car au final, c'est toujours un seul serveur qui traite la requête intégralement. 
+Nos résultats, 19 et 17 secondes, sont assez similaires dans les deux cas. C'est malheureusement un résultat attendu, car en effet, le fait de disposer de plusieurs serveurs permet une grande disponibilité, mais n'assure aucunement une amélioration de performance, car au final, c'est toujours un seul serveur qui traite la requête intégralement.
+
+Cependant, dans le cas théorique où les limitations seraient dûes à une surcharge des serveurs, cette pratique amèneraient des améliorations de performances notables, car augmenter le nombre de serveurs permettrait de diviser les requêtes entre les différents VPS qui seraient effectivement allégés en comparaison avec le cas d'un seul VPS devant traiter toutes les requêtes.
 
 >2. Est-ce qu'il y des choses que vous pouvez mettre en place au niveau de Docker Swarm (outre les réplicas) pour améliorer les performances ? (Hints: `healthchecks`(pour l'api) et `placement constraint` (pour la database))
 
@@ -97,23 +99,57 @@ r = redis.Redis(host='redis', port=6379, db=0)
 ```
 cached_data = r.get("last_product")
 ```
-Si c'est le cas (`cached_data != None`), Flask renverra directement cette valeur. Sinon, il faudra exécuter la lourde requête MySQL. Une fois le résultat récupéré, on le place en cache pour une utilisation future : 
+Si c'est le cas (`cached_data != None`), Flask renverra directement cette valeur. Sinon, il faudra exécuter la lourde requête MySQL. Une fois le résultat récupéré, on le place en cache pour une utilisation future, avec une durée de 60 secondes : 
 ```
 r.setex("last_product", 60, last_product)
 ```
 
 > Documentez les mesures de performances obtenues après cette modification. 
-> Analysez ces mesures : Est-ce que cette cache améliore les performances ? de combien ?
+
+Étant donné que les changements ne portent que sur l'endpoint `/api/last_product`, nous avons pris les mesures avec `time wget www.m1-9.ephec-ti.be/api/products/last` deux fois d'affilée, la première pour analyser les performances de base et introduire le produit en cache, et la seconde pour valider la mise en cache et l'amélioration des performances. Voici les résultats : 
+```
+2025-05-06 09:39:12 (3.96 MB/s) - ‘www.m1-9.ephec-ti.be/api/products/last’ saved [61/61]
+
+FINISHED --2025-05-06 09:39:12--
+Total wall clock time: 15s
+Downloaded: 1 files, 61 in 0s (3.96 MB/s)
+
+real    0m15.423s
+user    0m0.001s
+sys    0m0.008s
+```
+```
+2025-05-06 09:39:36 (4.49 MB/s) - ‘www.m1-9.ephec-ti.be/api/products/last’ saved [64/64]
+
+FINISHED --2025-05-06 09:39:36--
+Total wall clock time: 0.3s
+Downloaded: 1 files, 64 in 0s (4.49 MB/s)
+
+real    0m0.344s
+user    0m0.004s
+sys    0m0.005s
+```
+
+Comme observé ci-dessus, le temps économisé par Redis est extrêmement intéressant, il nous épargne plus de 15 secondes.
 
 # 3. CDN
 
 > Documentez la mise en oeuvre du CDN dans le service Web
+
+
+
 > Documentez les mesures de performances obtenues après cette modification. 
+
+
+
 > Analysez les résultats obtenus.  
+
+
+
 # 4. Database
 
-> Citer et expliquer sur votre Wiki une solution pour améliorer les performances au niveau d'une DB? (une brève description et la présentation de l'un ou l'autre avantage, inconvenient, particularité, ... sont suffisants)
+> Citer et expliquer une solution pour améliorer les performances au niveau d'une DB? (une brève description et la présentation de l'un ou l'autre avantage, inconvenient, particularité, ... sont suffisants)
 
+Une option d'amélioration au niveau de la base de donnée serait de la dupliquer, et de séparer les fonctions d'écriture et de lecture entre les deux répliques. Les lectures se feraient toujours depuis la même base de données, et la base de données d'écriture serait chargée, après avoir elle-même effectué les opérations, de répercuter les changements subis sur la base de données de lecture par la suite.
 
-> Par exemple celle ci:
-<img src="../img/woody_cqrs.png" width="700" />
+Cette solution a pour avantage de permettre un débit plus important, car selon la requête envoyée, ce serait l'un ou l'autre conteneur qui la traiterait, et donc permettrait à l'autre de prendre en charge d'autres requêtes en parallèle. Cependant, cela amène de la complexité, notamment au niveau de l'infrastructure car il serait nécessaire de configurer un conteneur supplémentaire ainsi ses connexions. Un inconvénient provient également du fait qu'il faut assurer la synchronisation entre les deux bases de données. Sur un mauvais timing, il est possible de lire des données qui seraient potentiellement rendues obsolètes par la base de données d'écriture, avant que cette dernière n'ait eu le temps de mettre à jour celle de lecture. Au final, c'est un compromis qui dépendra des besoins/contraintes du service.
