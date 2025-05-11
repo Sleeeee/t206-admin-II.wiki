@@ -44,9 +44,51 @@ Nous avons mis en pratique une seule tâche, à savoir la création de commandes
 
 ![scalability](https://github.com/user-attachments/assets/4a12f2fb-a5c1-4131-aadd-e7ae7c1d3945)
 
-Pour intégrer RabbitMQ, nous commençons par ajouter un conteneur sur base de l'image officielle `rabbitmq` à notre Compose.
-
 > Documentez votre configuration RabbitMQ et indiquez ce que vous avez du changer au niveau du code ou de la configuration des éléments pré-existants de votre infrastructure. 
+
+Pour intégrer RabbitMQ, nous commençons par ajouter un conteneur sur base de l'image officielle `rabbitmq`, et un second service `rabbit_worker`, qui ira récupérer l'image (dont la publication suivra) `slyven/woodytoys:rabbit_worker-1`, à notre Compose. Ces conteneurs disposent de variables d'environnement spécifiques à RabbitMQ, notamment l'utilisateur et son mot de passe. Il est maintenant nécessaire de créer un dossier pour le code source du worker. Nous avons simplement créé un fichier `main.py` qui contient la logique de création de commande (donc lien avec la base de données). Maintenant, il est nécessaire d'implémenter la connexion à la queue, avec la fonction suivante : 
+```
+def get_rabbitmq_channel():
+    credentials = pika.PlainCredentials(rabbitmq_user, rabbitmq_pass)
+    connection = pika.BlockingConnection(pika.ConnectionParameters(host=rabbitmq_host, credentials=credentials))
+    channel = connection.channel()
+    channel.queue_declare(queue='order_queue', durable=True)
+    return channel
+```
+Le conteneur d'API sera chargé d'envoyer des messages comme ceci : 
+```
+order_message = {
+        'order_id': order_id,
+        'product': product
+    }
+channel = get_rabbitmq_channel()
+channel.basic_publish(
+  exchange='',
+  routing_key='order_queue',
+  body=json.dumps(order_message)
+)
+```
+Les workers quant à eux, restent à l'écoute de la réception de messages et exécuteront la fonction de traitement de la commande correspondante en guise de callback : 
+```
+def callback(ch, method, properties, body):
+    order_message = json.loads(body)
+    order_id = order_message['order_id']
+    order_product = order_message['product']
+    print(f'Received order {order_id} for product {order_product}')
+    process_order(order_id, order_product)
+
+    print('Task completed!')
+    ch.basic_ack(delivery_tag=method.delivery_tag)
+
+def start_worker():
+    channel = get_rabbitmq_channel()
+    channel.basic_qos(prefetch_count=1)
+    channel.basic_consume(queue='task_queue', on_message_callback=callback)
+
+    print('Worker initialized. Waiting for tasks to be consumed')
+    channel.start_consuming()
+```
+Nous n'avons plus qu'à créer un Dockerfile pour le worker, copier son code source et exécuter le script Python.
 
 # 3. API Gateway
 
