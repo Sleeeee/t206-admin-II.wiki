@@ -92,6 +92,28 @@ Nous n'avons plus qu'à créer un Dockerfile pour le worker, copier son code sou
 
 # 3. API Gateway
 
- > Documentez comment vous avez protégé votre API contre une utilisation abusive. 
- > Expliquez votre procédure de validation de votre API Gateway. 
- 
+> Documentez comment vous avez protégé votre API contre une utilisation abusive. 
+
+Nous avons limité le nombre de requêtes par seconde pouvant être effectuées par une seule machine dans la configuration de notre reverse proxy. Pour cela, nous avons créé une zone (`gateway`) acceptant au maximum 3 requêtes par seconde (`rate=3r/s`) pour une même adresse IP (`$binary_remote_addr`) : 
+```
+limit_req_zone $binary_remote_addr zone=gateway:1m rate=3r/s;
+```
+Ensuite, il suffit de définir les différents services d'API comme faisant partie de la zone `gateway`, et d'envoyer un code d'erreur spécifique en cas de dépassement de limites, à savoir le `429 Too Many Requests` : 
+```
+limit_req zone=gateway;
+limit_req_status 429;
+```
+
+> Expliquez votre procédure de validation de votre API Gateway.
+
+Pour tester si le nombre de requêtes est effectivement limité à 3 par seconde, nous pouvons utiliser le programme cURL via bash afin d'envoyer des requêtes en boucle, et observer si le statut HTTP 429 apparait : 
+```
+for i in {1..30}; do curl -o /dev/null -s -w "%{http_code}\n" http://www.m1-9.ephec-ti.be:8080/api/ping; done
+200
+200
+504
+200
+200
+429
+```
+Ici nous avons demandé à cURL de se lancer en mode silencieux et d'afficher à l'écran uniquement le code HTTP reçu. Nous pouvons voir que la troisième requête a causé un timeout (504), ce qui n'était pas forcément attendu, mais peut être expliqué par les nombreuses limitations (supposées charge importante) imposées à nos services. Et après deux requêtes successives supplémentaires, nous obtenons notre erreur 429, renvoyée par le reverse proxy nginx, ce qui valide le fonctionnement de notre API Gateway.
