@@ -17,6 +17,8 @@ Ci-dessus se trouvent l'ensemble des biens nécessitant d'être sécurisé dans 
 
 Comme présenté sur le diagramme, nous observons que l'infrastructure comporte deux machines virtuelles (VPS), contenant chacune un ou plusieurs conteneurs Docker. Les conteneurs sont organisés en réseaux gérés par le Docker Engine, et leurs adresses IP sont dynamiques, rendant inutile le fait de les préciser dans le schéma. Les ports indiqués sont ceux exposés, soit sur le conteneur, soit ceux exposés par l'hôte.
 
+Notre service DNS permet aux clients/employés/autres de contacter nos serveurs par le biais de leurs noms de domaine. De ce fait, il est nécessaire qu'il soit accessible de l'extérieur, sur les ports standards 53 TCP et UDP.
+
 ## Vulnérabilités et menaces
 
 Ici nous allons séparer la partie machine hôte (vps) et les services hébergés dessus, puisque qu'une fois la machine hôte compromise d'une manière ou d'une autre, les services suivent.
