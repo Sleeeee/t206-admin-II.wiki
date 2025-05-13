@@ -19,7 +19,9 @@ Comme présenté sur le diagramme, nous observons que l'infrastructure comporte 
 
 Notre service DNS permet aux clients/employés/autres de contacter nos serveurs par le biais de leurs noms de domaine. De ce fait, il est nécessaire qu'il soit accessible de l'extérieur, sur les ports standards 53 TCP et UDP.
 
-Le service web permet de consulter les produits Woodytoys. Plusieurs conteneurs sont liés à ce service, avec comme porte d'entrée, nginx. Il permet de servir les fichiers web aux utilisateurs, internes comme externes. Pour cela, l'hôte doit exposer ses ports 80 (HTTP) et 443 (HTTPS). Notons ici que les connexions HTTP sont automatiquement redirigérs vers le port HTTPS.
+Le service web permet de consulter les produits Woodytoys. Plusieurs conteneurs sont liés à ce service, avec comme porte d'entrée, nginx. Il permet de servir les fichiers web aux utilisateurs, internes comme externes. Pour cela, l'hôte doit exposer ses ports 80 (HTTP) et 443 (HTTPS). Notons ici que les connexions HTTP sont automatiquement redirigérs vers le port HTTPS. Le conteneur PHP permet de récupérer côté serveur les produits contenus dans la base de données. Il est donc inutile de lier ces conteneurs à l'extérieur : le conteneur MariaDB ne peut communiquer qu'avec le conteneur PHP, tandis que ce dernier possède également un réseau dédié pour échanger avec nginx.
+
+Nous disposons également d'un service mail, géré par Docker Mailserver (Postfix + Dovecot), disponible pour les employés Woodytoys. Pour que ces derniers puissent échanger des mails depuis leurs machines, il est indispensable d'exposer les ports à l'extérieur : SMTP, ESMTP et IMAP, avec chiffrement TLS implicite et explicite.
 
 ## Vulnérabilités et menaces
 
