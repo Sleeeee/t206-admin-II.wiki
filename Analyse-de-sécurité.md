@@ -1,11 +1,20 @@
 ARENS Benjamin, STAS Justin, VANDERMEULEN Arnaud
 
-
 ## Identification des biens
 
-![vps_network](https://github.com/user-attachments/assets/83cbacbc-4e5c-458c-8248-46cba79c95cc)
+![securite](https://github.com/user-attachments/assets/2ef230f8-d53e-407f-aba1-290149c3c14b)
 
-Comme présenté sur le diagramme, nous observons que l'infrastructure comporte deux machines virtuelles (VPS), contenant chacune un ou plusieurs conteneurs Docker. Les conteneurs sont organisés en réseaux gérés par le Docker Engine, et leurs adresses IP sont dynamiques, rendant inutile le fait des préciser dans le schéma.
+Comme présenté sur le diagramme, nous observons que l'infrastructure comporte deux machines virtuelles (VPS), contenant chacune un ou plusieurs conteneurs Docker. Les conteneurs sont organisés en réseaux gérés par le Docker Engine, et leurs adresses IP sont dynamiques, rendant inutile le fait de les préciser dans le schéma. Les ports indiqués sont ceux exposés, soit sur le conteneur, soit ceux exposés par l'hôte.
+
+### Biens matériels
+
+### Biens logiciels
+- DNS (`bind9`)
+- Web
+    - `nginx`
+    - `mariadb`
+    - `php`
+- Mail (`Docker MailServer`)
 
 ## Vulnérabilités et menaces
 
