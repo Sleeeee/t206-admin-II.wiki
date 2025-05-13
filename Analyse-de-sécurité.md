@@ -1,11 +1,12 @@
 ARENS Benjamin, STAS Justin, VANDERMEULEN Arnaud
 
-## Identification des biens
+## Identification des biens                                
 
 | **Asset**                    | **Catégorie** | **Importance** | **Description**                                                                                                 |
 |------------------------------|---------------|----------------|-----------------------------------------------------------------------------------------------------------------|
 | VPS                          | Physique      | Élevée         | Trois VPS hébergés chez OVH                                                                                     |
 | Mail                         | Logique       | Élevée         | Service mail contenant des comptes et échanges privés (potentiellement confidentiels) des employés de Woodytoys |
+| Certificat TLS               | Logique       | Élevée         | Certificat permettant l'authentification de l'entreprise et le chiffrement de ses services                      |
 | DNS                          | Logique       | Modérée        | Service DNS autoritaire sur la zone m1-9.ephec-ti.be.                                                           |
 | Base de données des produits | Logique       | Modérée        |                                                                                                                 |
 | Réputation                   | Immatérielle  | Modérée        |                                                                                                                 |
