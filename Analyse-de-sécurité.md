@@ -2,19 +2,20 @@ ARENS Benjamin, STAS Justin, VANDERMEULEN Arnaud
 
 ## Identification des biens
 
+| **Asset**                    | **Catégorie** | **Importance** | **Description**                                                                                                 |
+|------------------------------|---------------|----------------|-----------------------------------------------------------------------------------------------------------------|
+| VPS                          | Physique      | Élevée         | Trois VPS hébergés chez OVH                                                                                     |
+| Mail                         | Logique       | Élevée         | Service mail contenant des comptes et échanges privés (potentiellement confidentiels) des employés de Woodytoys |
+| DNS                          | Logique       | Modérée        | Service DNS autoritaire sur la zone m1-9.ephec-ti.be.                                                           |
+| Base de données des produits | Logique       | Modérée        |                                                                                                                 |
+| Réputation                   | Immatérielle  | Modérée        |                                                                                                                 |
+| Site web                     | Logique       | Faible         | Site web vitrine permettant de consulter les produits Woodytoys                                                 |
+
+Ci-dessus se trouvent l'ensemble des biens nécessitant d'être sécurisé dans l'infrastructure informatique de Woodytoys. Voici également un schéma permettant de visualiser les relations à la foundation de cette infrastructure : 
+
 ![securite](https://github.com/user-attachments/assets/2ef230f8-d53e-407f-aba1-290149c3c14b)
 
 Comme présenté sur le diagramme, nous observons que l'infrastructure comporte deux machines virtuelles (VPS), contenant chacune un ou plusieurs conteneurs Docker. Les conteneurs sont organisés en réseaux gérés par le Docker Engine, et leurs adresses IP sont dynamiques, rendant inutile le fait de les préciser dans le schéma. Les ports indiqués sont ceux exposés, soit sur le conteneur, soit ceux exposés par l'hôte.
-
-### Biens matériels
-
-### Biens logiciels
-- DNS (`bind9`)
-- Web
-    - `nginx`
-    - `mariadb`
-    - `php`
-- Mail (`Docker MailServer`)
 
 ## Vulnérabilités et menaces
 
