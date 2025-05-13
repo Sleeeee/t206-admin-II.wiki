@@ -19,6 +19,8 @@ Comme présenté sur le diagramme, nous observons que l'infrastructure comporte 
 
 Notre service DNS permet aux clients/employés/autres de contacter nos serveurs par le biais de leurs noms de domaine. De ce fait, il est nécessaire qu'il soit accessible de l'extérieur, sur les ports standards 53 TCP et UDP.
 
+Le service web permet de consulter les produits Woodytoys. Plusieurs conteneurs sont liés à ce service, avec comme porte d'entrée, nginx. Il permet de servir les fichiers web aux utilisateurs, internes comme externes. Pour cela, l'hôte doit exposer ses ports 80 (HTTP) et 443 (HTTPS). Notons ici que les connexions HTTP sont automatiquement redirigérs vers le port HTTPS.
+
 ## Vulnérabilités et menaces
 
 Ici nous allons séparer la partie machine hôte (vps) et les services hébergés dessus, puisque qu'une fois la machine hôte compromise d'une manière ou d'une autre, les services suivent.
