@@ -47,48 +47,27 @@ Les risques software :
 
 DNS :
 
-- Id spoofing
+- Id spoofing : C'est de l'usurpation de l'identité du DNS, on va faire croire au client que nous sommes le DNS et le renvoyer vers des IP's malveillantes.
 
-  C'est de l'usurpation de l'identité du DNS, on va faire croire au client que nous sommes le DNS et le renvoyer vers des IP's malveillantes.
+- Cache poisoning : Le fait d'envoyer des informations falsifiées dans le résolveur.
 
-- Cache poisoning
+- DDOS : Envoyer un nombre de requêtes important afin de mettre HS le service DNS.
 
-  Le fait d'envoyer des informations falsifiées dans le résolveur.
-
-- DDOS
-
-  Envoyer un nombre de requêtes important afin de mettre HS le service DNS.
-
-- Tunnelling DNS
-
-  Utiliser le les messages de type DNS afin d'outrepasser les mesures de sécurité mises en places.
-
+- Tunnelling DNS : Utiliser les messages de type DNS afin d'outrepasser les mesures de sécurité mises en places.
 
 WEB : 
 
-- Contrôle d'accès défaillant
+- Contrôle d'accès défaillant : Le manque de contrôle d'accès fait que les utilisateurs peuvent accéder à des fonctions ou données, sensibles.
 
-  Le manque de contrôle d'accès fait que les utilisateurs peuvent accéder à des fonctions ou données, sensibles.
+- Défaillances cryptographiques : Mauvaise protection des données sensibles --> vol de données ou compromission des comptes
 
-- Défaillances cryptographiques
+- Injection de SQL : L'attaquant injecte du code malveillant via une requête SQL
 
-  Mauvaise protection des données sensibles --> vol de données ou compromission des comptes
+- Conception peu sécurisée : Le service est mal sécurisé dès sa conception
 
-- Injection de SQL
+- Mauvaise configuration de sécurité : Laisser la configuration par défaut, des inutiles toujours activés, pas de mot de passe
 
-  L'attaquant injecte du code malveillant via une requête SQL
-
-- Conception peu sécurisée
-
-  Le service est mal sécurisé dès sa conception
-
-- Mauvaise configuration de sécurité
-
-  Laisser la configuration par défaut, des inutiles toujours activés, pas de mot de passe
-
-- Des composants vulnérables et non mis à jour
-
-  bibliothèques ou frameworks non mis à jour, comportant des failles connues.
+- Des composants vulnérables et non mis à jour : Bibliothèques ou frameworks non mis à jour, comportant des failles connues.
 
 Mail :
 
