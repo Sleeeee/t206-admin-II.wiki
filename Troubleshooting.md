@@ -115,7 +115,7 @@ Nous ne trouvons pas pertinent, la présence de cette trace dans le rapport puis
 - Commande : Sur le vps, j'effectue un ´docker logs mailserver´, afin d'accéder au log du conteneur.
 - Résultat obtenu : 
 
-´´´
+```
 2025-04-05 08:26:48+00:00 INFO start-mailserver.sh: Welcome to docker-mailserver v15.0.2
 2025-04-05 08:26:48+00:00 INFO start-mailserver.sh: Checking configuration
 2025-04-05 08:26:52+00:00 INFO start-mailserver.sh: Configuring mail server
@@ -124,27 +124,78 @@ Nous ne trouvons pas pertinent, la présence de cette trace dans le rapport puis
 2025-04-05 08:26:52+00:00 ERROR start-mailserver.sh: Shutting down
 2025-04-05 08:26:53,405 WARN exited: mailserver (exit status 1; not expected)
 2025-04-05 08:26:53,405 WARN received SIGTERM indicating exit request
-´´´
-- Conclusions : .... 
+````
+Lignes 1 à 3 : Log de lancement du serveur, checking de la config et configuration du serveur.
+
+Lignes 4 et 5 : Log d'erreur, le nom de domaine serait mauvais et la config de let's encrypt aussi. Sûrement dû à l'erreur de config du nom de domaine.
+
+Lignes 6 à 8 : Log d'erreur et de warning, le serveur se coupe et le conteneur aussi. 
+
+- Conclusions : 
+
+Grâce aux  logs, nous nous apercevons qu'il y'a un problème au niveau de la config du DOMAIN NAME dans la configuration du serveur mail mais, peut être aussi, au niveau de la configuration let's encrypt.
+
+## Deuxième symptôme
+- Commande : Nous faisons un "cat compose.yaml" pour checker la config de notre nom de domaine
+- Résultat obtenu : 
+
+```
+services:
+  mailserver:
+    image: ghcr.io/docker-mailserver/docker-mailserver:latest
+    container_name: mailserver
+    # Provide the FQDN of your mail server here (Your DNS MX record should point to this value)
+    hostname: mail.m1-9.ephec-ti.be.
+    env_file: mailserver.env
+    # More information about the mail-server ports:
+    # https://docker-mailserver.github.io/docker-mailserver/latest/config/security/understanding-the-ports/
+    ports:
+      - "25:25"    # SMTP  (explicit TLS => STARTTLS, Authentication is DISABLED => use port 465/587 instead)
+      - "143:143"  # IMAP4 (explicit TLS => STARTTLS)
+      - "465:465"  # ESMTP (implicit TLS)
+      - "587:587"  # ESMTP (explicit TLS => STARTTLS)
+      - "993:993"  # IMAP4 (implicit TLS)
+    volumes:
+      - ./docker-data/dms/mail-data/:/var/mail/
+      - ./docker-data/dms/mail-state/:/var/mail-state/
+      - ./docker-data/dms/mail-logs/:/var/log/mail/
+      - ./docker-data/dms/config/:/tmp/docker-mailserver/
+      - /etc/localtime:/etc/localtime:ro
+    restart: always
+    stop_grace_period: 1m
+    # Uncomment if using `ENABLE_FAIL2BAN=1`:
+    # cap_add:
+    #   - NET_ADMIN
+    healthcheck:
+      test: "ss --listening --tcp | grep -P 'LISTEN.+:smtp' || exit 1"
+      timeout: 3s
+      retries: 0
+```
+- Conclusions : 
+	  le champ hostname contient "mail.m1-9.ephec-ti.be." qui n'est pas un domain name attendu dans la configuration du serveur mail.
 
 # 3. Explication du problème 
 Détaillez ici ce qui posait problème  : 
-- Le bug en lui-même : ligne de config erronnée, opération non effectuée, ... 
-	- Ex : le serveur DNS n'a pas été redémarré après modification du fichier de zone
+> Le bug en lui-même : ligne de config erronnée, opération non effectuée, ... 
+	Le lancement du Docker serveurmail est un échec. Cela vient du mauvaise configuration du domain name dans le compose.yaml
 - L'explication : pourquoi cette erreur a mené aux symptômes observés.  
-	- Ex : Tant que les configurations ne sont pas rechargées par ex. par un redémarrage, le serveur continue sur la version du fichier de zone qu'il a en mémoire, sans tenir compte des changements effectués sur le disque.  
+	Tant que le serveur ne détecte pas un nom de domaine valide dans sa configuration, il ne se configure pas et provoque donc l'échec du lancement du Docker container.
+Cette erreur de notre part, viens du fait que dans la doc du tp, il est marqué d'indiquer un FQDN dans ce champs là et qu'étant formaté à écrire un point à la fin du FQDN, il a été ajouté machinalement.
 
 # 4. Correction du bug
-Donner les étapes pour corriger le bug. 
+
+Il faut bien mettre le nom de domaine correct, qui dans notre cas était "mail.m1-9.ephec-ti.be".
+Il suffit après ça de lancer le conteneur.
 
 # 5. Validation
 
 ## Procédure
 >Documentez les étapes d' procédure de validation pour s'assurer que le bug est bien solutionné.  
 
-1. En premièr lieu, nous allons vérifier que le container est bien lancé grâce à :
+
+1. S'il n'y a plus de problème au lancement du conteneur, nous vérifions qu'il est bien lancé grâce à la commande  
 ```sudo docker container ls```
-2. Voir si notre thunderbird est connecté à la boite mail ?
+2. Au lancement, une demande de configuration d'une première adresse apparait,  nous savons donc pertinement que la manoeuvre a fonctionnée.
 3. voir si je peux envoyer des mails ?
 
 ## Vérification
@@ -155,4 +206,5 @@ Donner les étapes pour corriger le bug.
 
 ![image](https://github.com/user-attachments/assets/3cc70f46-fca7-4cdb-9f74-4d3b83b4bf53)
 
-2.
+2. Au lancement, une demande de configuration d'une première adresse apparait,  
+
