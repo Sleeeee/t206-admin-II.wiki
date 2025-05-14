@@ -50,16 +50,6 @@ Cependant c'est ceci que nous avons eu en output :
 2025-04-05 08:02:40+00:00 ERROR start-mailserver.sh: Shutting down
 2025-04-05 08:02:41,686 WARN exited: mailserver (exit status 1; not expected)
 2025-04-05 08:02:41,687 WARN received SIGTERM indicating exit request
-user@vps-8fa5d838:~$ docker logs mailserver
-2025-04-05 08:26:48+00:00 INFO start-mailserver.sh: Welcome to docker-mailserver v15.0.2
-2025-04-05 08:26:48+00:00 INFO start-mailserver.sh: Checking configuration
-2025-04-05 08:26:52+00:00 INFO start-mailserver.sh: Configuring mail server
-2025-04-05 08:26:52+00:00 ERROR start-mailserver.sh: Cannot find a valid DOMAIN for '/etc/letsencrypt/live/<DOMAIN>/', tried: ''mail.m1-9.ephec-ti.be.', 'm1-9.ephec-ti.be.'
-2025-04-05 08:26:52+00:00 ERROR start-mailserver.sh: _find_letsencrypt_domain | LETSENCRYPT_DOMAIN appears to be misconfigured, please verify.
-2025-04-05 08:26:52+00:00 ERROR start-mailserver.sh: Shutting down
-2025-04-05 08:26:53,405 WARN exited: mailserver (exit status 1; not expected)
-2025-04-05 08:26:53,405 WARN received SIGTERM indicating exit request
-user@vps-8fa5d838:~$
 ```
 
 > Un descriptif du système dans lequel le bug se produit
@@ -106,16 +96,14 @@ Fondamentalement il faut tout faire jusqu'au point 1.4 du tp7 mais voici une ver
 # 2. Analyse du problème
 
 Dans cette section, vous listez systématiquement tous les symptômes collectés.  Pour chaque étape, vous donnez, brièvement mais précisément : 
-- la commande ou l'outil utilisé, et dans quel contexte (machine source et machine cible notamment)
-- le résultat obtenu  (screenshot)
-- la conclusion que vous tirez de cette étape d'analyse
-BEN : 
-quand j'essaye de lancer le fichier compose.yaml j'ai une erreur ![[Pasted image 20250425143550.png]]
-il est probable que le fichier mail.server.env n'ai pas le bon nom![[Pasted image 20250425143652.png]]
-comme ici ont vois qu'il a l'extention .txt je vais donc modififer sa en retirant le .txt
-![[Pasted image 20250425143755.png]]
+> la commande ou l'outil utilisé, et dans quel contexte (machine source et machine cible notamment)
+> le résultat obtenu  (screenshot)
+> la conclusion que vous tirez de cette étape d'analyse
 
+## Trace WireShark
 
+Même si la présence d'une trace wireshark est requise, nous faisons le choix de ne pas en mettre dans ce rapport.
+Nous ne trouvons pas pertinent, la présence de cette trace dans le rapport puisque dans notre cas, le service n'est pas lancé. Il n'y aura donc aucun trafic pertinent pour l'analyse de symptôme du bug.
 
 ## Exemple de premier symptôme
 - Commande : depuis un poste client sur Internet, effectuer un ```ping www.lx-y.ephec-ti.be```. 
@@ -124,8 +112,19 @@ comme ici ont vois qu'il a l'extention .txt je vais donc modififer sa en retiran
 	- Le ping a pu partir vers une adresse IP => La résolution DNS a renvoyé une adresse
 	- Le ping n'est pas revenu => l'hôte est down ou les messages ICMP sont filtrés.  
 ## Second symptome
-- Commande : ....
-- Résultat obtenu : ... 
+- Commande : Sur le vps, j'effectue un ´docker logs mailserver´, afin d'accéder au log du conteneur.
+- Résultat obtenu : 
+
+´´´
+2025-04-05 08:26:48+00:00 INFO start-mailserver.sh: Welcome to docker-mailserver v15.0.2
+2025-04-05 08:26:48+00:00 INFO start-mailserver.sh: Checking configuration
+2025-04-05 08:26:52+00:00 INFO start-mailserver.sh: Configuring mail server
+2025-04-05 08:26:52+00:00 ERROR start-mailserver.sh: Cannot find a valid DOMAIN for '/etc/letsencrypt/live/<DOMAIN>/', tried: ''mail.m1-9.ephec-ti.be.', 'm1-9.ephec-ti.be.'
+2025-04-05 08:26:52+00:00 ERROR start-mailserver.sh: _find_letsencrypt_domain | LETSENCRYPT_DOMAIN appears to be misconfigured, please verify.
+2025-04-05 08:26:52+00:00 ERROR start-mailserver.sh: Shutting down
+2025-04-05 08:26:53,405 WARN exited: mailserver (exit status 1; not expected)
+2025-04-05 08:26:53,405 WARN received SIGTERM indicating exit request
+´´´
 - Conclusions : .... 
 
 # 3. Explication du problème 
