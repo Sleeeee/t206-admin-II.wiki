@@ -88,7 +88,25 @@ def start_worker():
     print('Worker initialized. Waiting for tasks to be consumed')
     channel.start_consuming()
 ```
-Nous n'avons plus qu'à créer un Dockerfile pour le worker, copier son code source et exécuter le script Python.
+Nous n'avons plus qu'à créer un Dockerfile pour le worker, copier son code source et exécuter le script Python. Analysons maintenant le temps que la requête prend pour renvoyer une réponse : 
+```
+--2025-05-14 13:52:07--  http://www.m1-9.ephec-ti.be:8080/api/orders/do
+Resolving www.m1-9.ephec-ti.be (www.m1-9.ephec-ti.be)... 54.36.183.174, 54.36.181.34, 54.36.182.6
+Connecting to www.m1-9.ephec-ti.be (www.m1-9.ephec-ti.be)|54.36.183.174|:8080... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 91 [text/html]
+Saving to: ‘do’
+
+do                                                100%[===========================================================================================================>]      91  --.-KB/s    in 0s
+
+2025-05-14 13:52:07 (7.03 MB/s) - ‘do’ saved [91/91]
+
+
+real	0m0.117s
+user	0m0.004s
+sys	0m0.006s
+```
+La gestion en asynchrone de la tâche nous fait donc économiser de précieuses secondes dans le cadre d'un service surchargé.
 
 # 3. API Gateway
 
