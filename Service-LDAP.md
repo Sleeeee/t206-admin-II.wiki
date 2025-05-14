@@ -73,27 +73,49 @@ Re-enter new password:
 ```
 Nous pouvons maintenant nous servir de l'utilitaire `ldapadd` afin de créer de nouveaux utilisateurs : 
 ```
-docker exec -i ldap bash -c 'ldapadd -x -H ldaps://localhost:1636 -D "cn=admin,dc=m1-9,dc=ephec-ti,dc=be" -w [redacted] << EOF
-dn: uid=yves,ou=users,dc=m1-9,dc=ephec-ti,dc=be
+docker exec ldap ldapadd -x -H ldaps://localhost:1636 -D "cn=admin,dc=m1-9,dc=ephec-ti,dc=be" -w [redacted] << EOF
+dn: uid=a,ou=users,dc=m1-9,dc=ephec-ti,dc=be
 objectClass: inetOrgPerson
-uid: yves
-sn: Yves
-cn: Yves Delvigne
-mail: yd@m1-9.ephec-ti.be
+objectClass: posixAccount
+uid: a
+sn: A
+cn: aaaa
+mail: a@m1-9.ephec-ti.be
 userPassword: [redacted]
+uidNumber: 1001
+gidNumber: 1001
+homeDirectory: /home/a
 EOF
-adding new entry "uid=yves,ou=users,dc=m1-9,dc=ephec-ti,dc=be"
+adding new entry "uid=a,ou=users,dc=m1-9,dc=ephec-ti,dc=be"
 ```
-
-Note : l'utilisation d'un fichier interne avec `EOF` ne fonctionne pas sous Docker, c'est pourquoi nous contournons ce problème en donnant cette instruction à `bash`.
 
 Pour vérifier que l'utilisateur soit bien créé, on réutilise `ldapsearch`. Parmi les entrées affichées, nous distinguons : 
 ```
-# yves, users, m1-9.ephec-ti.be
-dn: uid=yves,ou=users,dc=m1-9,dc=ephec-ti,dc=be
+# a, users, m1-9.ephec-ti.be
+dn: uid=a,ou=users,dc=m1-9,dc=ephec-ti,dc=be
 objectClass: inetOrgPerson
-uid: yves
+uid: a
 ```
 
 ## Configuration du serveur mail
 Maintenant qu'il est possible de créer des utilisateurs de façon centralisée, nous allons configurer le serveur mail afin de récupérer les informations utilisateur via LDAP. Heureusement pour nous, Docker Mailserver fournit une [documentation](https://docker-mailserver.github.io/docker-mailserver/v10.2/config/advanced/auth-ldap/) à ce sujet.
+
+La totalité de la configuration peut être réalisée par le biais de variables d'environnement. La configuration est très basique et tirée de la documentation mentionnée plus haut : 
+```
+ACCOUNT_PROVISIONER=LDAP
+
+LDAP_SERVER_HOST=ldaps://ldap:1636
+LDAP_SEARCH_BASE=ou=users,dc=m1-9,dc=ephec-ti,dc=be
+LDAP_BIND_DN=cn=admin,dc=m1-9,dc=ephec-ti,dc=be
+LDAP_BIND_PW=[redacted]
+LDAP_QUERY_FILTER_USER=(mail=%s)
+LDAP_QUERY_FILTER_DOMAIN=(mail=*%s)
+
+DOVECOT_USER_FILTER=(&(objectClass=inetOrgPerson)(mail=%n@m1-9.ephec-ti.be))
+DOVECOT_USER_ATTRS=homeDirectory=home,uid=uid,gid=gid,homeDirectory=mail
+DOVECOT_PASS_ATTRS=uid=user,userPassword=password
+```
+
+Ces variables permettent le bon fonctionnement du serveur mail, qui se connectera directement au conteneur `ldap` sur le port 1636 (LDAPS). Il cherchera dans l'unité organisationnelle `users`, se connectera avec le compte `admin`, et filtrera les utilisateurs pour conserver uniquement ceux dont l'attribut `mail` est défini. Pour récupérer ses mails, on configure également un filtre, et on valide l'existence du compte avec les bons paramètres (username, password, homeDirectory, uid, gid).
+
+Une fois tout cela réalisé, il suffit de redémarrer le compose en reconstruisant les conteneurs. Nous pouvons à présent nous connecter via un client mail sur l'adresse `a@m1-9.ephec-ti.be` ainsi qu'envoyer des mails !
