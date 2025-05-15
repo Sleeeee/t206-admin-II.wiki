@@ -166,7 +166,6 @@ Mail :
     La priorité est donc **faible**.
 
 ## Contre-mesures
-
 - **Hardening** : Mises à jour régulières du vps et des différents services/conteneurs, cleaning des fonctionnalités non utilisées, vérification des ports.
 - **SSH** : Changement du port de communication, obligation d'authentification par clé, désactivation du login SSH du superuser. Additionnellement, monitoring des ports 22 (standard SSH) et 23 (Telnet). Documentation interne du port utilisé par SSH.
 - **Fail2Ban** : Service atténuant les risques de DoS et d'accès non autorisé par brute force en bannissant les IPs effectuant plusieurs requêtes échouées. Additionnellement, monitorer les adresses bannies.
@@ -180,19 +179,18 @@ Mail :
 - **Logging/Monitoring** : La fonctionnalité de logging de Docker nous permet déjà un certain aperçu des logs. Cependant, c'est relativement léger pour une telle infrastructure. Il est prévu pour le mois prochain d'avoir implémenté un système de centralisation des logs avec la Stack Elastic (ElasticSearch, Logstash, Kibana), et un monitoring de nos service existants avec Grafana. Un logging physique est également mis en place pour les badges magnétiques.
 - **Confidentialité** : Au niveau de l'administration système, nous prenons soin de ne pas divulguer de contenus sensibles publiquement, malgré la présence sur GitHub et Docker Hub d'une partie de nos travaux. Nous employons pour cela des variables d'environnements et secrets Docker, documentés en interne.
 - **Prévention et formation du personnel** : Pour atténuer le risque le plus probable qu'est l'ingénierie sociale, il est nécessaire d'assurer une éducation correcte du personnel, ainsi que d'établir des procédures permettant d'éviter les cas classiques (ex: "Une demande de virement doit obligatoirement passer par l'accord écrit du trésorier." ). Ces formations et procédures sont évidemment documentées et disponibles pour l'ensemble du personnel.
-- **Procédure de contrôle du matériel** : 
-- **Différenciation des hébergeurs** : 
-- **Backups** : Nous mettons en oeuvre une solution de backup sur un site tiers. Nous documentons les personnes responsables de ces backups, celles qui y ont accès, le lieu du stockage. Une procédure précise de backup est mise en place.
-- **DNSSEC** : 
-- **Surveillance des nouveautés en termes de failles de sécurité** : 
-- **DKIM** : 
-- **DMARC** : 
+- **Backups** : Nous mettons en oeuvre une solution de backup sur un site tiers. Les backups sont effectués toutes les deux semaines avec un shell script permettant de récupérer par SCP les fichiers importants sur le serveur de backup. Nous documentons les personnes responsables de ces backups, celles qui y ont accès, le lieu du stockage. Une procédure précise de backup est mise en place.
+- **DNSSEC** : Notre service bind9 est équipé de sécurisation DNSSEC, ce qui permet aux clients DNS d'être certifiés de la validité de nos Resource Records. La zone parente a également enregistré un DS, permettant avec certitude de déléguer son autorité à notre serveur autoritaire.
+- **DKIM** : Tous nos mails sont équippés d'une signature DKIM permettant d'authentifier le serveur envoyant le mail. Cette signature permet donc aux destinataires de valider l'identité de leurs correspondant, et donc éviter de potentiels spams/phishing.
+- **DMARC** : La politique DMARC nous permet d'adopter un comportement strict envers les potentiels spams (par exemple les mettre en quarantaine). Cela nous permet également d'atténuer l'impact de spams/phishing.
 - **SPF** : 
 - **Alignement MX-PTR-A** : 
-- **Sanitisation des input** : 
 - **Choix judicieux des frameworks** : 
 - **Audits des changements** : 
-- **Analyses poussées de sécurité** : 
+- **Surveillance des nouveautés en termes de failles de sécurité** : 
+- **Sanitisation des input** : 
+- **Emploiement d'analystes et pen tests** : 
+- **Différenciation des hébergeurs** : 
 
 ## Gestion des risques résiduels et procédures de détection/réaction/récupération 
 
