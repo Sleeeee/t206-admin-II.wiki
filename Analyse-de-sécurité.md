@@ -117,8 +117,11 @@ Mail :
 
     La priorité est donc **élevée**.
 
-2. Comme nous sommes partenaire d'un hébergement connu, nous nous attendons à ce que les failles de sécurité de nos VPS soient écumées. Et si une personne mal intentionnée prenait le contrôle de nos VPS, ce serait catastrophique pour nous. 
+2. Comme nous sommes partenaire d'un hébergement connu, nous nous attendons à ce que les failles de sécurité de nos VPS soient écumées. Cependant, notre gestion moins minutieuse (en raison de moins d'expérience et de moyens) qu'OVH de l'infrastructure permet sans aucun doute d'agrandir la surface d'attaque. Et si une personne mal intentionnée prenait le contrôle de nos VPS, ce serait catastrophique pour nous. 
 
+    La priorité est donc **élevée**.
+
+3. Étant donné la nature non technique d'une majorité des employés de Woodytoys, nous sommes, comme beaucoup d'entreprises similaires, très susceptibles à l'ingénierie sociale, aussi bien en ligne que physiquement, avec de potentiels dégats majeurs à la clé. Cette pratique est extrêmement courante sur Internet, mais étant donné l'échelle de l'entreprise, la probabilité est jugée modérée.
     La priorité est donc **élevée**.
 
 4. Si nos données sont perdues à cause d'une défaillance matérielle ou naturelles, l'impact serait catastrophique pour nous. Comme l'hébergement se fait en externe, nous plaçons toute notre confiance en notre partenaire ( même si leur site a brûlé il y'a quelques années). 
@@ -129,15 +132,37 @@ Mail :
 
     Nous fixons donc la priorité à **modérée**.
 
+6. Une intrusion physique dans les locaux de notre hébergeur aurait un énorme impact sur nos services. Mais au vu de la renommée de notre partenaire et de la confiance que nous y portons, nous n'attendons qu'une faible probabilité de cette menace. Cela est également valable pour notre infrastructure locale, notamment la salle des backups, qui, étant donné la faible renommée de Woodytoys, est estimée de faible probabilité.
+
+    La priorité est donc **modérée**.
+
+7. Les menaces qui planent sur le protocole DNS sont nombreuses, variées, et assez courantes. DNSSEC permet d'atténuer la vulnérabilité du protocole, ce qui rendrait modérée la probabilité d'un incident dû au DNS. Le risque lié porterait plutôt sur la clientèle et le personnel, dans le cas où ils seraient redirigés vers des répliques malveillantes de nos services, et nos données confidentielles resteraient protégées. C'est pourquoi nous estimons que l'impact serait modéré.
+    
+    La priorité est donc **modérée**.
+
+8. La cryptographie est au centre de l'Internet aujourd'hui, et la quantité de travail et d'audit effectuée pour assurer des chiffrements robustes est considérable. Comme nous prenons le plus grand soin à employer des algorithmes de chiffrement récents, nous estimons que la probabilité d'une telle faille est relativement faible. Cependant, un tel incident exposerait partiellement nos conversations confidentielles, ce qui aurait potentiellement un impact de grande envergure.
+
+    La priorité est donc **modérée**.
+
+9. Les logiciels que nous employons sont pour la plupart assez réputés, et mis à jour régulièrement par nos soins. Cependant, même dans les grands logiciels, il est encore aujourd'hui monnaie courante de découvrir des failles (ex: [CVE-2025-29927](https://vercel.com/blog/postmortem-on-next-js-middleware-bypass) touchant NextJS). Nous estimons donc que la probabilité est modérée, et son impact pourrait être variable, ce pourquoi nous le fixerons à modéré également.
+
+    La priorité est donc **modérée**.
+
 10. Le spam et le phishing sont des pratiques plutôt courantes, mais nous ne sommes que trois dans l'entreprise, ce qui réduit les risques. Et qui plus est, 3 personnes sensibilisées aux risques liés aux mails. 
 
     La priorité est donc **faible**.
 
-11. Les injections de SQL sont aussi monnaies courantes mais n'ayant aucune données sensible et une base de données limitée, la priorité est **faible ** 
+11. Les injections de SQL sont aussi une pratique basique et fréquente, mais ayant une base de données ne contenant aujourd'hui aucune information sensible, notre exposition à ce type d'attaque est relativement limitée. La porte d'entrée à cette base de donnée (le site web) ne comporte aucune entrée manipulable par l'utilisateur, rendant la probabilité assez faible. Si un tel incident se produisant, il pourrait au pire, mener à une suppression des données contenue dans la DB, ce qui ne serait pas dramatique, mais assez ennuyant à réparer, ce qui nous pousse à évaluer l'impact au statut de modéré.
 
-6. Une intrusion physique dans les locaux de notre hébergeur aurait un énorme impact sur nos services. Mais au vu de la renommée de notre partenaire et de la confiance que nous y portons, nous n'attendons qu'une faible probabilité de cette menace. Cela est également valable pour notre infrastructure locale, notamment la salle des backups, qui, étant donné la faible renommée de Woodytoys, est estimée de faible probabilité.
+    La priorité est donc **faible**, mais pourrait potentiellement s'élever selon l'évolution de l'infrastructure.
 
-    La priorité est donc **modérée**.
+12. L'erreur étant humaine, des problèmes survenant d'une mauvaise configuration/gestion de l'infrastructure et/ou des logiciels pourrait avoir un certain impact sur le bon fonctionnement de l'entreprise. Nous investissons à cet escient de nombreuses ressources pour minimiser la surface d'attaque, ce qui nous amène à estimer la probabilité comme relativement faible.
+
+    La priorité est donc **faible**.
+
+13. Nos serveurs mails sont aujourd'hui considéré comme robustes, et les clients utilisent le chiffrement PGP, ce qui minimise la probabilité d'une attaque relative à l'intégrité des mails ou un potentiel blacklist du serveur. Cependant, l'enrayement d'un serveur mail aurait un impact notable sur le fonctionnement de l'entreprise, étant au centre de nombreuses communications importantes.
+
+    La priorité est donc **faible**.
 
 ## Contre-mesures
 
