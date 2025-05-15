@@ -122,6 +122,7 @@ Mail :
     La priorité est donc **élevée**.
 
 3. Étant donné la nature non technique d'une majorité des employés de Woodytoys, nous sommes, comme beaucoup d'entreprises similaires, très susceptibles à l'ingénierie sociale, aussi bien en ligne que physiquement, avec de potentiels dégats majeurs à la clé. Cette pratique est extrêmement courante sur Internet, mais étant donné l'échelle de l'entreprise, la probabilité est jugée modérée.
+
     La priorité est donc **élevée**.
 
 4. Si nos données sont perdues à cause d'une défaillance matérielle ou naturelles, l'impact serait catastrophique pour nous. Comme l'hébergement se fait en externe, nous plaçons toute notre confiance en notre partenaire ( même si leur site a brûlé il y'a quelques années). 
@@ -166,32 +167,32 @@ Mail :
 
 ## Contre-mesures
 
-- Mettre à jour constamment le vps et les différents services (n'est pas dans le tableau car général)
-- Mise en place des sécurités SSH(clé et port) - DDOS et Accès non autorisé
-   
-   Nous allons donc changer le port par défaut de SSH du VPS. Ensuite nous mettons en place le fait de pouvoir se connecter grâce à une clé SSH. Et nous enlevons la possibilité de se connecter par mot de passe.
-   
-   Nous documenterons donc quel port par défaut aura été choisi et qui aura les accès ssh pour se connecter sur la machine directement.
-   Nous mettons en place un monitoring pour checker si quelqu'un de non autorisé essaye de se connecter vie le port par défaut de ssh et le nouveau que nous avons mis en place.
--  Mettre en place fail2ban nous permettrait d'automatiser le bannissement des ip source de tentative de connexion suspicieuse et de toute tentative de DDOS.
-
-    Mettre en place les logs des adresses ip ban par fail2ban et faire des backups de ces logs. 
--  Mettre en place tout le côté cryptographie
-
-    Nous créons automatiquement un certificat https avec letsencrypt pour notre service web et mail. L'utilisation de TLS (implicite et explicite) pour notre service mail est de mise.
-
-   Nous faisons un checking automatique toutes les 6 heures du certificat letsencrypt (comme préconise leur documentation).
-   Documentation d'où se trouve le certificat letsencrypt.
-- La mise en place de Backup
-
-   Nous mettons en oeuvre une solution de backup sur un site tiers.
-
-   Nous documentons les personnes responsables de ces backups, celles qui y ont accès, le lieu du stockage.
-   Une procédure précise de backup est mise en place.
-
-- Accès régulé du site de stockage de backup
-
-  Mise en place de logs d'accès au local grâce à des cartes magnétiques nominatives.
+- **Hardening** : Mises à jour régulières du vps et des différents services/conteneurs, cleaning des fonctionnalités non utilisées, vérification des ports.
+- **SSH** : Changement du port de communication, obligation d'authentification par clé, désactivation du login SSH du superuser. Additionnellement, monitoring des ports 22 (standard SSH) et 23 (Telnet). Documentation interne du port utilisé par SSH.
+- **Fail2Ban** : Service atténuant les risques de DoS et d'accès non autorisé par brute force en bannissant les IPs effectuant plusieurs requêtes échouées. Additionnellement, monitorer les adresses bannies.
+- **Firewall** : Mise en place d'UFW pour limiter les ports ouverts à ceux strictement nécessaires. Validation notamment grâce à Nmap.
+-  **TLS** : Nous créons automatiquement un certificat TLS avec Let's Encrypt pour nos services web et mail. L'utilisation de TLS (implicite et explicite) pour notre service mail est de mise. Nous automatisons une vérification de renouvellement du certificat toutes les 6 heures (comme préconise leur documentation) grâce à un conteneur certbot démarré par un cron job. Documentation de la procédure de renouvellement, de l'emplacement du certificat. 
+- **PGP** : Nos clients mail sont tous équipés de paires de clés PGP pour permettre le chiffrement mail de bout-en-bout dans l'ensemble de l'entreprise. Cela atténue donc les risques liés à une intrusion au niveau des données des serveurs mail. Ces clés sont valides un an et renouvelées en même temps pour l'ensemble des clients mail.
+- **SpamAssassin** : Logiciel permettant une détection performante des spams grâce à l'analyse des mails entrant selon plusieurs facteurs. Il est activé sur nos serveurs mail, ce qui permet de limiter les spams et tentatives dans l'entreprise.
+- **Docker** : Nos services bénéficient d'un niveau d'isolement accru, et une excellente portabilité, grâce à l'emploi exclusif de conteneurs Docker. Les réseaux Docker permettent de limiter l'exposition inutile de services qui ne nécessitent pas de contact avec l'extérieur (ex: PHP, MariaDB).
+- **Docker Swarm** : Étant donné notre haute susceptibilité aux Dos/DDoS, il est prévu de mettre en place un système de haute disponibilité de nos services avec Docker Swarm.
+- **Politique de moindre privilège** : Notre infrastructure est réfléchie et construite sous le principe de donner le minimum d'accès logiques et physiques permettant à chaque personne de mener à bien ses fonctions. En d'autres termes, tout privilège jugé non indispensable n'est pas accordé, comme par exemple l'accès à la salle de backup par badge nominatif (physique), où bien le mot de passe `root` de la base de données (logique). Cela ne change (pratiquement) rien pour les employés/clients, et cela minimise fortement la propagation d'incidents potentiels. Les différents niveaux d'accès sont documentés et susceptibles à d'éventuells audits/révisions.
+- **Logging/Monitoring** : La fonctionnalité de logging de Docker nous permet déjà un certain aperçu des logs. Cependant, c'est relativement léger pour une telle infrastructure. Il est prévu pour le mois prochain d'avoir implémenté un système de centralisation des logs avec la Stack Elastic (ElasticSearch, Logstash, Kibana), et un monitoring de nos service existants avec Grafana. Un logging physique est également mis en place pour les badges magnétiques.
+- **Confidentialité** : Au niveau de l'administration système, nous prenons soin de ne pas divulguer de contenus sensibles publiquement, malgré la présence sur GitHub et Docker Hub d'une partie de nos travaux. Nous employons pour cela des variables d'environnements et secrets Docker, documentés en interne.
+- **Prévention et formation du personnel** : Pour atténuer le risque le plus probable qu'est l'ingénierie sociale, il est nécessaire d'assurer une éducation correcte du personnel, ainsi que d'établir des procédures permettant d'éviter les cas classiques (ex: "Une demande de virement doit obligatoirement passer par l'accord écrit du trésorier." ). Ces formations et procédures sont évidemment documentées et disponibles pour l'ensemble du personnel.
+- **Procédure de contrôle du matériel** : 
+- **Différenciation des hébergeurs** : 
+- **Backups** : Nous mettons en oeuvre une solution de backup sur un site tiers. Nous documentons les personnes responsables de ces backups, celles qui y ont accès, le lieu du stockage. Une procédure précise de backup est mise en place.
+- **DNSSEC** : 
+- **Surveillance des nouveautés en termes de failles de sécurité** : 
+- **DKIM** : 
+- **DMARC** : 
+- **SPF** : 
+- **Alignement MX-PTR-A** : 
+- **Sanitisation des input** : 
+- **Choix judicieux des frameworks** : 
+- **Audits des changements** : 
+- **Analyses poussées de sécurité** : 
 
 ## Gestion des risques résiduels et procédures de détection/réaction/récupération 
 
