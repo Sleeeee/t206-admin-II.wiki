@@ -95,32 +95,21 @@ Mail :
 
 | #  | Menace                                                       | Probabilité | Impact | Estimation du risque | Contre-mesures                                                                                                                                                                                           |
 |----|--------------------------------------------------------------|-------------|--------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 1  | Déni de service (DoS/DDoS)                                   | Élevée      | Élevé  | Élevé                | Changer le port ssh, mise en place de fail2ban, SpamAssassin et Firewall, mise en place de haute disponibilité avec Docker Swarm                                                                         |
-| 2  | Intrusion logique par réseau                                 | Élevée      | Élevé  | Élevé                | Changer le port SSH, Instaurer l'accès par clé ssh, fail2ban, Firewall,  Sécurisation des accès administrateur (enlever la connexion par mot de  passe, ...), utilisation de Docker pour l'isolement     |
+| 1  | Déni de service (DoS/DDoS)                                   | Élevée      | Élevé  | Élevé                | Changer le port ssh, mise en place de fail2ban, SpamAssassin et firewall, mise en place de haute disponibilité avec Docker Swarm                                                                         |
+| 2  | Intrusion logique par réseau                                 | Élevée      | Élevé  | Élevé                | Changer le port SSH, Instaurer l'accès par clé ssh, fail2ban, firewall,  sécurisation des accès administrateur (enlever la connexion par mot de  passe, ...), hardening du serveur, utilisation de réseaux Docker isolés pour éviter l'exposition inutiles de certains services (PHP, MariaDB), politique de moindre privilège (utilisateurs ayant un minimum de droits), utilisation de protocoles chiffrés (notamment SSH grâce à des clés robustes et HTTPS grâce à un certificat Let's Encrypt renouvelé automatiquement avec certbot par un cron job), mise en place de logging et monitoring, utilisation de secrets ou env files privés pour éviter de récupérer du contenu sensible sur GitHub      |
 | 3  | Ingénierie sociale                                           | Modérée     | Élevé  | Élevé                | Prévention et formation du personnel, filtres à phishing (ex: SpamAssassin), politique du moindre privilège (logique comme physique)                                                                     |
 | 4  | Perte de données (Défaillance matériel, incident climatique) | Faible      | Élevée | Modéré               | Procédure de contrôle du matériel, envisager de différencier les hébergeurs, effectuer des backups plusieurs fois par mois sur une machine locale en transférant via SCP                                 |
-| 5  | Vol de données non chiffrées                                 | Modérée     | Modéré | Modéré               | Privilégier les protocoles chiffrés pour tous les échanges, HTTPS, TLS (implicite, explicite), pas de serveur en openRelay, mails chiffrés end-to-end avec PGP                                           |
+| 5  | Vol de données non chiffrées                                 | Modérée     | Modéré | Modéré               | Privilégier les protocoles chiffrés pour tous les échanges, HTTPS, TLS (implicite, explicite) dont le certificat doit être renouvelé automatiquement avec certbot par un cron job, pas de serveur en openRelay, mails chiffrés end-to-end avec PGP, hardening, utilisation de secrets ou env files privés pour éviter de récupérer du contenu sensible sur GitHub                                           |
 | 6  | Intrusion physique dans le local du serveur ou des backups   | Faible      | Élevé  | Modéré               | Ne pas ébruiter son emplacement, Mettre en place des procédures et former le personnel autorisé, préventivement                                                                                          |
 | 7  | Menaces DNS (ID spoofing, cache poisoning, tunneling)        | Modérée     | Modéré | Modéré               | DNSSEC validant l'authenticité des RR, absence de résolveur public, mise à jour de bind9                                                                                                                 |
-| 8  | Défaillances cryptographiques                                | Faible      | Élevé  | Modéré               | Chiffrement de tous les types de trafic (si possible end-to-end), utilisation d'algorithmes à jour (mises à jour logicielles), surveillances des nouveautés en termes de vulnérabilités                  |
+| 8  | Défaillances cryptographiques                                | Faible      | Élevé  | Modéré               | Chiffrement de tous les types de trafic (si possible end-to-end), utilisation d'algorithmes à jour (mises à jour logicielles), surveillances des nouveautés en termes de vulnérabilités, hardening, renouvellement du certificat TLS                  |
 | 9  | Vulnérabilités logicielles                                   | Modérée     | Modéré | Modéré               | Mises à jour (plusieurs fois par mois) des logiciels et conteneurs Docker, surveillance des nouveautés en termes de vulnérabilités                                                                       |
-| 10 | Spam et phishing                                             | Modérée     | Faible | Faible               | SPAMAssassin, DMARC , DKIM , SPF, Firewall, prévention auprès des employés                                                                                                                               |
-| 11 | Injection de SQL                                             | Faible      | Modéré | Faible               | Sanitisation des inputs utilisateur (aucun pour le moment), favoriser des frameworks prenant en charge la sécurité logicielle                                                                            |
-| 12 | Conception/configuration peu sécurisée                       | Faible      | Modéré | Faible               | Auditer les changements d'infrastructure et logiciels avant déploiement, employer une politique de moindre privilège, employer des analystes de sécurité (internes ou externes), effectuer des pen tests |
-| 13 | Menaces d'intégrité des mails et blacklisting                | Faible      | Modéré | Faible               | SPAMAssassin, DMARC , DKIM , SPF, chiffrement PGP                                                                                                                                                        |
+| 10 | Spam et phishing                                             | Modérée     | Faible | Faible               | SPAMAssassin, DMARC , DKIM , SPF, Firewall, prévention auprès des employés, alignement MX-PTR-A                                                                                                                               |
+| 11 | Injection de SQL                                             | Faible      | Modéré | Faible               | Sanitisation des inputs utilisateur (aucun pour le moment), moindre privilège sur la base de donnée (utilisateur doté de peu de droits), isolation de la base de données grâce à un réseau Docker, favoriser des frameworks prenant en charge la sécurité logicielle                                                                            |
+| 12 | Conception/configuration peu sécurisée                       | Faible      | Modéré | Faible               | Auditer les changements d'infrastructure et logiciels avant déploiement, employer une politique de moindre privilège, isolation des services ne nécessitant pas de contact extérieur, mise en place de logging et de monitoring, employer des analystes de sécurité (internes ou externes), effectuer des pen tests, hardening |
+| 13 | Menaces d'intégrité des mails et blacklisting                | Faible      | Modéré | Faible               | SPAMAssassin, DMARC , DKIM , SPF, chiffrement PGP, alignement MX-PTR-A                                                                                                                                                        |
 
-| #  | Menace                                  | Probabilité | Impact | Estimation du risque | Contre-mesure |
-|----|-----------------------------------------|-------------|--------|-----------------------|----------------|
-| 1  | Déni de service                         |   fort          |  fort     |     élevée                 | changer le port ssh, mise en place de fail2ban, SpamAssassin et Firewall              |
-| 2  | Pertes de données ( Défaillance matériel, incident climatique) | faible  |  fort     |    moyenne  | Procédure de contrôle du matériel, Garder un oeil sur l'hébergement OVH, Prévoir des unités de Back up sur un autre site physique  |
-| 3  | Accès non autorisé par réseau           |  fort           | fort     |     élevée                 | Changer le port SSH, Instaurer l'accès par clé ssh, fail2ban, Parefeu, Sécurisation des accès administrateur (enlever la connexion par mot de passe, ...)  |
-| 4  | Spam et phishing                        |   moyen          |  faible  |   faible                   | SPAMAssassin, DMARC , DKIM , SPF, firewall              |
-| 5  | Injection de SQL                        |   moyen          | faible   |    faible                  | Sécurisation des champs d’input |
-| 6  | Intrusion physique dans le local serveur|   faible          |  fort    |   faible                  | Mettre en place des procédures et former le personnel préventivement, dans notre cas, s'informer sur la fiabilité de notre hébergeur |
-| 7  | Intrusion dans le local des backups     |    faible        | fort     |   moyenne                  | Ne pas ébruiter son emplacement, Mettre en place des procédures et former le personnel autorisé, préventivement |
-| 8  | Vol de données car données en clair     |    moyen         | fort     |   élevé                         | HTTPS, TLS (implicite, explicite), pas de serveur en openRelay, séparer la DB de la machine hôte du site web |
-
-### Nous priorisons donc les points 1 ,3 et 8
+### Nous priorisons donc les points 1, 2 et 3
 
 ### Explications :
 
@@ -128,33 +117,27 @@ Mail :
 
     La priorité est donc **élevée**.
 
-2. Si nos données sont perdues à cause d'une défaillance matérielle ou naturelles, l'impact serait catastrophique pour nous. Comme l'hébergement se fait en externe, nous plaçons toute notre confiance en notre partenaire ( même si leur site a brûlé il y'a quelques années). 
-
-    La priorité est donc **moyenne** vu le grand impact sur notre entreprise.
-
-3. Comme nous sommes partenaire d'un hébergement connu, nous nous attendons à ce que les failles de sécurité de nos VPS soient écumées. Et si une personne mal intentionnée prenait le contrôle de nos VPS, ce serait catastrophique pour nous. 
+2. Comme nous sommes partenaire d'un hébergement connu, nous nous attendons à ce que les failles de sécurité de nos VPS soient écumées. Et si une personne mal intentionnée prenait le contrôle de nos VPS, ce serait catastrophique pour nous. 
 
     La priorité est donc **élevée**.
 
-4. Le spam et le phishing sont es pratiques plutôt courantes, mais nous ne sommes que trois dans l'entreprise, ce qui réduit les risques. Et qui plus est, 3 personnes sensibilisées aux risques liés aux mails. 
+4. Si nos données sont perdues à cause d'une défaillance matérielle ou naturelles, l'impact serait catastrophique pour nous. Comme l'hébergement se fait en externe, nous plaçons toute notre confiance en notre partenaire ( même si leur site a brûlé il y'a quelques années). 
+
+    La priorité est donc **modérée** vu le grand impact sur notre entreprise.
+
+5. Un vol de données est quelque chose de facile à faire quand les communications ne sont pas chiffrées. Étant donné les nombreuses mesures prises pour chiffrer un maximum du trafic, dans certains cas de bout-en-bout, nous estimons que la probabilité est assez modérée. Par la présence de peu de données réellement sensibles en transit, l'impact serait modéré.
+
+    Nous fixons donc la priorité à **modérée**.
+
+10. Le spam et le phishing sont des pratiques plutôt courantes, mais nous ne sommes que trois dans l'entreprise, ce qui réduit les risques. Et qui plus est, 3 personnes sensibilisées aux risques liés aux mails. 
 
     La priorité est donc **faible**.
 
-5. Les injections de SQL sont aussi monnaies courantes mais n'ayant aucune données sensible et une base de données limitée, la priorité est **faible ** 
+11. Les injections de SQL sont aussi monnaies courantes mais n'ayant aucune données sensible et une base de données limitée, la priorité est **faible ** 
 
-6. Une intrusion physique dans les locaux de notre hébergeur aurait un énorme impact sur nos services. Mais au vu de la renommée de notre partenaire et de la confiance que nous y portons, nous n'attendons qu'une faible probabilité de cette menace. 
+6. Une intrusion physique dans les locaux de notre hébergeur aurait un énorme impact sur nos services. Mais au vu de la renommée de notre partenaire et de la confiance que nous y portons, nous n'attendons qu'une faible probabilité de cette menace. Cela est également valable pour notre infrastructure locale, notamment la salle des backups, qui, étant donné la faible renommée de Woodytoys, est estimée de faible probabilité.
 
-    La priorité est donc **moyenne**.
-
-7. Une intrusion physique dans les locaux contenants les backup, serait dévastatrice. Mais, notre entreprise n'ayant aucune renommée, nous considérons pour l'instant que la probabilité est faible.
-
-    La Priorité est donc **faible**.
-
-8. Un vol de données est quelque chose de facile à faire quand les communications ne sont pas chiffrées. Notre estimation de la probabilité est moyenne, et ce serait une catastrophe pour nous.
-
-    Nous fixons donc la priorité en **élevé**.
-
-
+    La priorité est donc **modérée**.
 
 ## Contre-mesures
 
