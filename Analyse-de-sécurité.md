@@ -183,12 +183,12 @@ Mail :
 - **DNSSEC** : Notre service bind9 est équipé de sécurisation DNSSEC, ce qui permet aux clients DNS d'être certifiés de la validité de nos Resource Records. La zone parente a également enregistré un DS, permettant avec certitude de déléguer son autorité à notre serveur autoritaire.
 - **DKIM** : Tous nos mails sont équippés d'une signature DKIM permettant d'authentifier le serveur envoyant le mail. Cette signature permet donc aux destinataires de valider l'identité de leurs correspondant, et donc éviter de potentiels spams/phishing.
 - **DMARC** : La politique DMARC nous permet d'adopter un comportement strict envers les potentiels spams (par exemple les mettre en quarantaine). Cela nous permet également d'atténuer l'impact de spams/phishing.
-- **SPF** : 
-- **Alignement MX-PTR-A** : 
-- **Choix judicieux des frameworks** : 
-- **Audits des changements** : 
-- **Surveillance des nouveautés en termes de failles de sécurité** : 
-- **Sanitisation des input** : 
+- **SPF** : Un Resource Record de type TXT placé dans la zone DNS indique au public quels serveurs mails sont autorisés à envoyer des mails. Cela permet encore une fois d'atténuer l'impact de spams/phishing.
+- **Alignement MX-PTR-A** : Pour assurer que nos servers ne soient pas flaggés comme origines de spam, nous nous sommes assurés de la cohérence des records MX PTR et A pour chaque serveur.
+- **Choix judicieux des frameworks** : Dans le cadre de projets logiciels, nous faisons attention de sélectionner des frameworks adaptés, populaires et sécurisés. Nous limiterons dans la mesure du possible la quantité de librairies additionnelles sans grande valeur ajoutée, pour limiter les risques de vulnérabilité.
+- **Audits des changements** : Chaque modification d'infrastructure ou de code sera dans un premier temps sujette à des vérifications/validations par un gestionnaire d'infrastructure. Cela permet de minimiser l'erreur humaine, et d'ainsi réduire grandement notre incidence sur la surface d'attaque.
+- **Surveillance des nouveautés en termes de failles de sécurité** : Les employés responsables de l'infrastructure mènent une veille sur les technologies utilisées et leurs nouvelles vulnérabilités grâce à des outils tels que Vulners, le Dependabot de GitHub, ou encore CVE Trends. Pour aller plus loin, envisager de se renseigner sur les nouveautés plus globales en termes de sécurité.
+- **Sanitisation des input** : Nous ne sommes pas actuellement concernés par des entrées utilisateur, mais il est important de prendre connaissance de cette mesure en cas d'évolution de l'infrastructure. Nous privilégierons à cet escient des frameworks disposant de sanitisation built-in.
 - **Emploiement d'analystes et pen tests** : 
 - **Différenciation des hébergeurs** : 
 
