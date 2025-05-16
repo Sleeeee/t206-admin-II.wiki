@@ -202,10 +202,6 @@ Mail :
 
   En terme de temps de récupération acceptable, 4 heures est le maximum en comptant la réaction, la détection et l'analyse. Nous nous devons de garder une image de marque auprès de nos clients.
 
-RPO/RTO : Pourquoi de telles valeurs? Serez-vous à même de les respecter?
-Amélioration continue : section sans contenu réellement pertinent.
-Partie risque résiduels : Vous devriez mettre en avant les risques contre lesquels vous ne mettez pas en place de contre-mesure, et détailler un peu les procédures de détection et recovery en cas de problème.
-
 ### Explication des valeurs : 
 
 * RPO : 12h pour le RPO nous permet d'avoir un juste milieu entre un nombre peu élever de pert de temps pour les backups sans rèellement avoir un impact reèlle sur l'entreprise les perts de donnée évaluer pour l'entreprise woodytoys sont très peux important et sont donc sur la moitier de la journée sa ne serais pas si grave en cas d'attaque de perdre c'est donnée de plus il faudras a chaque fois bloquer des services donc le faire de manière moin régulière pourrais empecher cela . nous ne devrions pas avoir de probleme a assurer la continuiter du services woodytoys
