@@ -179,7 +179,7 @@ Mail :
 - **Logging/Monitoring** : La fonctionnalité de logging de Docker nous permet déjà un certain aperçu des logs. Cependant, c'est relativement léger pour une telle infrastructure. Il est prévu pour le mois prochain d'avoir implémenté un système de centralisation des logs avec la Stack Elastic (ElasticSearch, Logstash, Kibana), et un monitoring de nos service existants avec Grafana. Un logging physique est également mis en place pour les badges magnétiques.
 - **Confidentialité** : Au niveau de l'administration système, nous prenons soin de ne pas divulguer de contenus sensibles publiquement, malgré la présence sur GitHub et Docker Hub d'une partie de nos travaux. Nous employons pour cela des variables d'environnements et secrets Docker, documentés en interne.
 - **Prévention et formation du personnel** : Pour atténuer le risque le plus probable qu'est l'ingénierie sociale, il est nécessaire d'assurer une éducation correcte du personnel, ainsi que d'établir des procédures permettant d'éviter les cas classiques (ex: "Une demande de virement doit obligatoirement passer par l'accord écrit du trésorier." ). Ces formations et procédures sont évidemment documentées et disponibles pour l'ensemble du personnel.
-- **Backups** : Nous mettons en oeuvre une solution de backup sur un site tiers. Les backups sont effectués toutes les deux semaines avec un shell script permettant de récupérer par SCP les fichiers importants sur le serveur de backup. Nous documentons les personnes responsables de ces backups, celles qui y ont accès, le lieu du stockage.
+- **Backups** : Nous mettons en oeuvre une solution de backup sur un site tiers. Les backups sont effectués toutes les deux semaines avec un shell script permettant de récupérer par SCP les fichiers importants sur le serveur de backup. Nous documentons les personnes responsables de ces backups, celles qui y ont accès, le lieu du stockage. Une procédure précise de backup est mise en place.
 - **DNSSEC** : Notre service bind9 est équipé de sécurisation DNSSEC, ce qui permet aux clients DNS d'être certifiés de la validité de nos Resource Records. La zone parente a également enregistré un DS, permettant avec certitude de déléguer son autorité à notre serveur autoritaire.
 - **DKIM** : Tous nos mails sont équippés d'une signature DKIM permettant d'authentifier le serveur envoyant le mail. Cette signature permet donc aux destinataires de valider l'identité de leurs correspondant, et donc éviter de potentiels spams/phishing.
 - **DMARC** : La politique DMARC nous permet d'adopter un comportement strict envers les potentiels spams (par exemple les mettre en quarantaine). Cela nous permet également d'atténuer l'impact de spams/phishing.
@@ -202,6 +202,24 @@ Mail :
 
   En terme de temps de récupération acceptable, 4 heures est le maximum en comptant la réaction, la détection et l'analyse. Nous nous devons de garder une image de marque auprès de nos clients.
 
-## Amélioration continue
+RPO/RTO : Pourquoi de telles valeurs? Serez-vous à même de les respecter?
+Amélioration continue : section sans contenu réellement pertinent.
+Partie risque résiduels : Vous devriez mettre en avant les risques contre lesquels vous ne mettez pas en place de contre-mesure, et détailler un peu les procédures de détection et recovery en cas de problème.
 
-Notre cybersecurity engineer sera chargé de s'informer continuellement sur les nouvelles failles connues, les nouvelles technologies sur le marché et de veiller à maintenir les défenses efficaces et à jour. Une demande régulière auprès d'hackeur éthiques afin de trouver de nouvelles failles, sera faite.  
+### Explication des valeurs : 
+
+* RPO : 12h pour le RPO nous permet d'avoir un juste milieu entre un nombre peu élever de pert de temps pour les backups sans rèellement avoir un impact reèlle sur l'entreprise les perts de donnée évaluer pour l'entreprise woodytoys sont très peux important et sont donc sur la moitier de la journée sa ne serais pas si grave en cas d'attaque de perdre c'est donnée de plus il faudras a chaque fois bloquer des services donc le faire de manière moin régulière pourrais empecher cela . nous ne devrions pas avoir de probleme a assurer la continuiter du services woodytoys
+
+* RTO : 4h comptant la réaction, la détection et l'analyse. cela parais réalister pour l'equipe qui sera en charge de la surveillance du site voir même un peux long avoir avec l'equipe en charge de la surveillance du site.
+
+### Amélioration continue: 
+
+RPO/RTO : Notre cybersecurity engineer sera chargé de s'informer continuellement sur les nouvelles failles connues, les nouvelles technologies sur le marché et de veiller à maintenir les défenses efficaces et à jour. Une demande régulière auprès d'hackeur éthiques afin de trouver de nouvelles failles, sera faite.
+ 
+### Partie risque résiduels : 
+
+une attaque ddos sur notre site reste toujours un probleme qui pourrais survenir malgrè les contre mesure proposer avant.
+
+en cas de probleme comme incident climatique ou autre ont aurrais alors une pert de nos donnée
+
+
