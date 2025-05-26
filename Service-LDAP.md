@@ -72,7 +72,7 @@ Re-enter new password:
 ```
 Nous pouvons maintenant nous servir de l'utilitaire `ldapadd` afin de créer de nouveaux utilisateurs : 
 ```
-docker exec ldap ldapadd -x -H ldap://localhost:1389 -D "cn=admin,dc=m1-9,dc=ephec-ti,dc=be" -w [redacted] << EOF
+docker exec -i ldap ldapadd -x -H ldap://localhost:1389 -D "cn=admin,dc=m1-9,dc=ephec-ti,dc=be" -w [redacted] << EOF
 dn: uid=a,ou=users,dc=m1-9,dc=ephec-ti,dc=be
 objectClass: inetOrgPerson
 objectClass: posixAccount
