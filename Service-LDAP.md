@@ -31,7 +31,6 @@ LDAP_ADMIN_PASSWORD=[redacted]
 LDAP_ROOT=dc=m1-9,dc=ephec-ti,dc=be
 
 LDAP_ENABLE_TLS=yes
-LDAP_REQUIRE_TLS=yes
 LDAP_TLS_CERT_FILE=/etc/letsencrypt/live/m1-9.ephec-ti.be/cert.pem
 LDAP_TLS_KEY_FILE=/etc/letsencrypt/live/m1-9.ephec-ti.be/privkey.pem
 LDAP_TLS_CA_FILE=/etc/letsencrypt/live/m1-9.ephec-ti.be/chain.pem
@@ -39,7 +38,7 @@ LDAP_TLS_CA_FILE=/etc/letsencrypt/live/m1-9.ephec-ti.be/chain.pem
 
 Une fois cela fait, nous pouvons lancer le Docker Compose une première fois et vérifier la bonne instanciation de la structure LDAP en analysant le contenu de l'unité `users`, créée par défaut par Bitnami : 
 ```
-docker exec ldap ldapsearch -x -H ldaps://localhost:1636 -D "cn=admin,dc=m1-9,dc=ephec-ti,dc=be" -w [redacted] -b "ou=users,dc=m1-9,dc=ephec-ti,dc=be" -s base
+docker exec ldap ldapsearch -x -H ldap://localhost:1389 -D "cn=admin,dc=m1-9,dc=ephec-ti,dc=be" -w [redacted] -b "ou=users,dc=m1-9,dc=ephec-ti,dc=be" -s base
 # extended LDIF
 #
 # LDAPv3
@@ -73,7 +72,7 @@ Re-enter new password:
 ```
 Nous pouvons maintenant nous servir de l'utilitaire `ldapadd` afin de créer de nouveaux utilisateurs : 
 ```
-docker exec ldap ldapadd -x -H ldaps://localhost:1636 -D "cn=admin,dc=m1-9,dc=ephec-ti,dc=be" -w [redacted] << EOF
+docker exec ldap ldapadd -x -H ldap://localhost:1389 -D "cn=admin,dc=m1-9,dc=ephec-ti,dc=be" -w [redacted] << EOF
 dn: uid=a,ou=users,dc=m1-9,dc=ephec-ti,dc=be
 objectClass: inetOrgPerson
 objectClass: posixAccount
@@ -104,7 +103,7 @@ La totalité de la configuration peut être réalisée par le biais de variables
 ```
 ACCOUNT_PROVISIONER=LDAP
 
-LDAP_SERVER_HOST=ldaps://ldap:1636
+LDAP_SERVER_HOST=ldap://ldap:1389
 LDAP_SEARCH_BASE=ou=users,dc=m1-9,dc=ephec-ti,dc=be
 LDAP_BIND_DN=cn=admin,dc=m1-9,dc=ephec-ti,dc=be
 LDAP_BIND_PW=[redacted]
@@ -116,6 +115,6 @@ DOVECOT_USER_ATTRS=homeDirectory=home,uid=uid,gid=gid,homeDirectory=mail
 DOVECOT_PASS_ATTRS=uid=user,userPassword=password
 ```
 
-Ces variables permettent le bon fonctionnement du serveur mail, qui se connectera directement au conteneur `ldap` sur le port 1636 (LDAPS). Il cherchera dans l'unité organisationnelle `users`, se connectera avec le compte `admin`, et filtrera les utilisateurs pour conserver uniquement ceux dont l'attribut `mail` est défini. Pour récupérer ses mails, on configure également un filtre, et on valide l'existence du compte avec les bons paramètres (username, password, homeDirectory, uid, gid).
+Ces variables permettent le bon fonctionnement du serveur mail, qui se connectera directement au conteneur `ldap` sur le port 1389. Il cherchera dans l'unité organisationnelle `users`, se connectera avec le compte `admin`, et filtrera les utilisateurs pour conserver uniquement ceux dont l'attribut `mail` est défini. Pour récupérer ses mails, on configure également un filtre, et on valide l'existence du compte avec les bons paramètres (username, password, homeDirectory, uid, gid).
 
 Une fois tout cela réalisé, il suffit de redémarrer le compose en reconstruisant les conteneurs. Nous pouvons à présent nous connecter via un client mail sur l'adresse `a@m1-9.ephec-ti.be` ainsi qu'envoyer des mails !
