@@ -111,10 +111,11 @@ LDAP_QUERY_FILTER_USER=(mail=%s)
 LDAP_QUERY_FILTER_DOMAIN=(mail=*%s)
 
 DOVECOT_USER_FILTER=(&(objectClass=inetOrgPerson)(mail=%n@m1-9.ephec-ti.be))
-DOVECOT_USER_ATTRS=homeDirectory=home,uid=uid,gid=gid,homeDirectory=mail
+DOVECOT_USER_ATTRS==uid=5000,=gid=5000,=home=/var/mail/m1-9.ephec-ti.be/%{ldap},=mail=maildir:~/Maildir
 DOVECOT_PASS_ATTRS=uid=user,userPassword=password
+DOVECOT_MAILBOX_FORMAT=maildir
 ```
 
-Ces variables permettent le bon fonctionnement du serveur mail, qui se connectera directement au conteneur `ldap` sur le port 1389. Il cherchera dans l'unité organisationnelle `users`, se connectera avec le compte `admin`, et filtrera les utilisateurs pour conserver uniquement ceux dont l'attribut `mail` est défini. Pour récupérer ses mails, on configure également un filtre, et on valide l'existence du compte avec les bons paramètres (username, password, homeDirectory, uid, gid).
+Ces variables permettent le bon fonctionnement du serveur mail, qui se connectera directement au conteneur `ldap` sur le port 1389. Il cherchera dans l'unité organisationnelle `users`, se connectera avec le compte `admin`, et filtrera les utilisateurs pour conserver uniquement ceux dont l'attribut `mail` est défini. Pour récupérer ses mails, on configure également un filtre, et on valide l'existence du compte avec les bons paramètres. Dans notre cas, c'est le user 5000 (`docker`, gérant du conteneur DMS) qui effectue les manipulations. Le répertoire contenant les mails de tous les utilisateurs se trouve comme indiqué en `/var/mail/m1-9.ephec-ti.be`, et chaque utilisateur y dispose d'un sous-dossier.
 
 Une fois tout cela réalisé, il suffit de redémarrer le compose en reconstruisant les conteneurs. Nous pouvons à présent nous connecter via un client mail sur l'adresse `a@m1-9.ephec-ti.be` ainsi qu'envoyer des mails !
